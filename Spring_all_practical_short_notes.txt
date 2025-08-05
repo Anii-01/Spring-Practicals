@@ -1,0 +1,4613 @@
+=================================================================================================================================================
+=================================================================================================================================================
+###0th_V_Spring_Framework_Course_Overview
+
+#Content
+->Spring Core
+->Spring Data Integration
+->Spring WEB
+->Spring other important Modules
+---------------------------------
+#Prerequisite 
+->core java - all concepts
+->JDBC
+->Servlet & JSP
+->Important Web and DataBase related terms (html,css, etc. & any one database)
+
+why CwD ?
+*to the point content
+*Industry approach
+=================================================================================================================================================
+=================================================================================================================================================
+
+###1st_V_What_is_Spring_Framework, Dependency Injection, IOC
+
+"Spring is Dependency Injection Framework to make java applications loosely coupled"  (easily make changes in modules).
+
+Spring Framework makes the easy development of JavaEE Application.
+
+It was developed by - ROD JOHNSON in 2003.
+
+-------------------------------------------
+
+##Dependency Injection -
+'It is Design Pattern'
+
+ "Dependency Injection is a design pattern where 
+ the Spring container automatically provides the required dependencies to a class, 
+  instead of the class creating them itself"  
+  
+  
+  Ex.
+  class Ramu{                      |       class Geeta{
+	Getta obj;                     |       	  public void doWOrk()
+	public void doWOrk()           |          {
+	{                              |          }
+	}                              |       }
+  }                                |
+  
+  
+  ->class Ramu is dependent on class Geeta's object for doing any action.    - Highly/tightly coupled.
+  ->using new keyword - highly coupled.
+  
+  
+##Inversion of control - IOC Container 
+ " We provide 'object creation control' to 'Spring' instead of doing externally(with new keyword, in servlet & jsp).
+  Spring will create the object of class at dynamically runtime and
+  It will inject to another class. "  called IOC.
+  
+  *for declare theses all -
+  .xml file or annotations
+  
+  #where we use Spring dependency injection ?
+------------------------------------------------------------------------------------------------------------------
+#Example of tightly coupled classes:-
+                                               eg.
+	UI Layer                              ProductController
+		||										|
+	Business/Services Layer               ProductService           [ ProductDao obj = new ProductDao();  manually creation of object, so highly/tightly coupled, if in future any change in oneclass then we have to change in both, then recomplie the program.]
+		||										|
+	Data Access Layer					  ProductDao
+		|
+		DataBase
+	
+Above approach is not suitable for Enterprise level applications.
+we can use in small applications
+-->solution:-
+   SO, instead of these we are using "Spring-Dependency-Injection/IOC container" =  ''Automatically create object of one class and inject into another class''.
+
+we have to just define with the help of metadata - annotation , xml - in which class which object we need.
+then spring will automatically create and inject the objects accordingly.
+--------------------------------------------------------------------------------------------------------------------
+along with this Spring provides many services, api's, modules -
+
+	Data access layer - Spring JDBC gives new API(backend old jdbc)
+						Spring ORM(hibernate)
+	UI layer - 			Spring MVC
+						Strut / JSF 
+	Business/Services - Spring Security
+						Transaction Management
+							
+==============================================================================================================================================================
+==============================================================================================================================================================
+###2nd_V_Overview_of_Spring_Framework_Modules
+
+##Modules :-
+
+->Spring core               - core,beans,context,spEL(Spring Expression Language)
+							  
+							  **core, beans modules are fundamental and basics part of spring framework, provide dependency injection,IOC etc.
+							  **context module inherit feature from beans module. java EE features ,event propagation, servlet context, ejb, basic remoting, etc.
+							  **spEL - for quering and manipulating of expression language, *for retriving/manipulating obj graph/value at runtime.
+							  
+							- AOP,Aspect,Instrumentation,Messaging
+							
+							  *AOP allows to define interceptors and point cuts to cleanly decouple the code.
+							  *Decuple the code, so implement functionality should be seperated.
+							  
+							  *Instrumentation- class loader implementation, server applications
+							  *Messaging- foundation for messaging application.
+							
+->Data Access/ Integration  - JDBC,ORM,JMS,OXM
+
+							  *clean JDBC layer. clean API. easily use.(Abstraction layer API runs on old JDBC).
+							  *for ORM (integration layer)
+							  *OXM - Object XML mapping
+							  *JMS - java messaging services. produce & consume messages.
+							  
+->WEB          	            - WEB,Servlet,Portlet,WebSocket
+                              *Web projects, REST APIS, WEB MVC,
+							  *Https clients , etc.
+
+->TEST 					    -   JUnit..
+                              *junit and integration tests
+							  *mock object with code in isolation.
+==============================================================================================================================================================
+==============================================================================================================================================================
+###3rd_V_Spring_IOC_Container
+
+Spring_IOC_Container - a 'predefined program' or a 'component' which comes with Spring framework, responsible for to do some work.
+	-1.object creation
+	-2.holding object into the memory
+	-3.dependency injection - inject one obj into another obj as required
+	
+	**maintain complete object lifecycle (creation to destroy)
+	**with the help of this we are getting ready to use object which we can use in our application.
+	
+----------------------------------------------------------------------------------------------------------	
+Spring IOC container requires 
+below 2 inputs:
+	  i/p                       
+	Beans/pojo's   ->         
+		+					Spring IOC Container    ->  Application code
+	configuration  ->
+	(xml config. which beans dependent on which one)
+	properties and values
+	
+	
+	Spring IOC container takes the help of configuration file and create a objects of pojo's,
+	and then maintain the lifecycle.
+	also inject object to each other.
+	
+	and then application code uses all these objects.
+	
+-------------------------------------------------------------------------------------------------------------
+		*ApplicationContext*
+##ApplicationContext is a Interface. represents IOC Container. haing three types of implementation.
+#ApplicationContext ~ beanfactory
+	ApplicationContext extends beanfactory
+	ApplicationContext is represent our IOC container
+	ApplicationContext is interface so we can't create objects but we want object to use container
+	so, there are many subclasses of ApplicationContext below:
+	
+	
+								ApplicationContext
+								  (Interface)
+									   |
+									  /|\
+   AnnotationConfigApplicationContext  |   ClasspathXMLApplicationContext
+			(child classes)              |
+	                                   |
+									   
+							FileSystemXMLApplicationContext
+							
+	
+	above are the three types of implementation's
+	
+	->ClasspathXMLApplicationContext - if we want to put/define our xml configuration in java class path.
+	->AnnotationConfigApplicationContext - search bean using Annotation
+	->FileSystemXMLApplicationContext - search from file system.
+-----------------------------------------------------------------------------------------------------------------
+===============================================================================================================================================================
+===============================================================================================================================================================
+
+###4th_V_Ways of Injecting dependencies | Types of dependencies handled by IOC Container
+
+
+
+class Student{                            
+	int id;
+	String name;
+	Address address;
+}
+
+class Address{
+	String street;
+	String city;
+	String state;
+	String country;
+}
+
+Spring IOC container will create the required class object at Runtime and also inject as required.
+
+***In Configuration files we have to define by which way IOC conatiner using the injection.  
+	according to our defined content in config. IOC container will perform actions...
+
+Injection of one object into another object can be done in 2 ways by IOC Container -
+
+1. Using Setter Injection or Property Injection
+2. Using Constructor Injection
+
+
+//Setter Injection   -  for setting the properties of object, IOC container using setter methods so its called as "Setter Injection"
+class Student{
+	String id;
+	String name;
+	Address address;
+	
+	//Setter injection
+	SetID(id){}
+	SetName(name){}
+	SetAddress(address){}
+	
+}
+
+class Address{
+	String city;
+	SetCity(city);
+	...
+}
+
+----------------------------------------------------------------------------------------------------------------------------
+//Constructor Injection  -  for setting the properties of object, IOC container using Constructor so its called as "Constructor Injection"
+class Student{
+	String id;
+	String name;
+	Address address;
+	
+	//constructor injection
+	Student(String id, String name, Address address)
+	{
+		...
+	}
+}
+
+class Address{
+	String city;
+	
+	Address(String city)
+	{
+	...
+	}
+}
+
+-----------------------------------------------------------------------------------------------------------------------------
+#Configuration file -  "Where we declare beans and its dependencies"  / java classes & its dependency
+	'xml file'
+	***We have to provide the information of a class to the IOC container.
+	then and then IOC conatiner will create object and maintain the lifecycle.
+	Such classes which we provide to IOC conatiner called as - "beans"
+	
+	
+	<beans>
+	//No. of beans
+		<bean> JAVA class and its information/dependencies
+		</bean>
+	</beans>
+	
+-------------------------------------------------------------------------------------------------------------------------------
+
+#Types of dependencies handled by IOC Container -
+	1.Primitive data types
+		byte
+		short
+		char
+		int
+		float
+		double
+		long
+		boolean
+	2. Collection types
+		List
+		Set
+		Map
+		Properties
+	3. Reference types / non-premitive or user defined datatypes
+		Other class object - eka class cha object dusarya class madhe inject karaycha.
+		
+================================================================================================================================================================
+================================================================================================================================================================
+###5th_V_New Maven Project | Adding Spring Dependencies | Create Config File | Setter Injection | Practical
+
+
+	#Softwares -
+		-Java IDE - Eclipse/Netbeans/Intellij
+		-TomcatServer   (for spring web - MVC)
+		-Mysql for database (Spring JDBC , ORM)
+		-Sqlyog , workbench or phpmyadmin for mysql gui  (for accessing database)
+		
+	----------------------------------------------------------------------------------
+	
+	1.create maven project
+	2.adding dependencies - spring core, spring context - from spring documentation. (4.3 mostly used stable) both version should be same.
+	3.creating beans - java pojo
+	4.creating configuration file =>config.xml (Path of this file will be provide to Spring Container)
+	5.setter Injection
+	6.Main class : which can pull the object from IOC container and use.
+	
+	
+---------------------------------------------------------------------------------------
+	#Practical -
+	
+	**Why maven project - we can easily add the require dependencies in POM.xml file & maven project will take care of all the downloads..
+	*if not - we choosed core java project then we have to add spring core & context dependencies manually with the help of jar files. (by downloading .jar files)
+	
+	new maven project-
+		file->new->MavenProject/other-search-MavenProject
+		->next
+		->catalog-Internal
+		->filter-maven-archtypr-quickstart 1.1 ->next
+		->group id - for identify the project uniquely
+		->arfifact id = project name
+		->next
+		
+		
+		
+	pom.xml - project object model file 
+			  for adding external dependencies
+	
+	add dependencies - spring core 
+         			   spring context    (both must have same version)
+					   
+	project -> right click -> update project
+	
+------------------------------------------------------------------------------------------
+------------------------------------------------------------------------------------------
+	#App.java -
+	//without manually creating obj, we fetached obj from spring container.(obj lifecycle managed by IOC conatiner)
+	public class App
+	{
+		public static void main(String args[])
+		{
+			System.out.println("Hello");
+			ApplicationContext context = new ClasspathXMLApplicationContext("config.xml");
+			Student student1 = (Student) context.getBean("student1");
+			System.out.println(student1);
+		}
+	}
+	
+-------------------------------------------------------------------
+	//bean = java class.
+	#Student.java
+	
+	public class Student{
+		private int studentId;
+		private String studentName;
+		private String studentAddress;
+		
+		public Student(int studentId, String studentName, String studentAddress){
+			super();
+			this.studentId = studentId;
+			this.studentName = studentName;
+			this.studentAddress = studentAddress;
+		}
+		
+		public Student(){
+			super();
+		}
+		
+		public void setStudentId(int studentId){
+		{
+			System.out.println("Setting student id");
+			this.studentId = studentId;
+		}
+		
+		public int getStudentId(){
+			return studentId;
+		}
+		
+		
+		@Override
+		public String toString(){
+			return "Student [studentId="+ studentId + ", studentName=" + studentName +"...
+		
+		}
+		
+	}
+	
+-------------------------------------------------------------------------------------
+	#Config.xml
+	
+	<xml version="...
+	<beans xmlns="http:....
+	
+	//This is our Bean (Make ready to use obj)
+		<bean class="com.springcore.Student" name ="student1"
+			<property name="studentId">
+				<value>22344</value>
+			</property>
+			
+			<property name="studentName">
+				<value>Aniket</value>
+			</property>
+			
+			<property name="studentAddress">
+				<value>Delhi</value>
+			</property
+		</bean>
+	</beans>
+		
+----------------------------------------------------------------------------
+**Now very decupled code, if we want to change the name we have to just change in the .xml file, No need to change in java files.
+on Runtime / dynamically it will change.
+bcz of Dependency Injection.
+===========================================================================
+============================================================================
+
+##6th Video : Property injection using p Schema and using value as attribute.
+
+-------------------------------------------------------------------
+For Injecting property there are 3 way's:-
+
+#1:Property xml element or tag: with value as element or tag:-
+			<property name="studentAddress">
+				<value>Delhi</value>
+			</property
+--------------------------------------------------------------------
+
+#2:Value as Attribute :-
+
+			<property name ="studentId" value="12345"/>
+			<property name ="studentName" value="Aniket"/>
+-------------------------------------------------------------------
+#3:p-Schema :-
+			//conise coding practice.
+			//declare p-Schema then use:
+			<bean class="com.springcore.Student" name="student1" p:studentId="1234" p:studentName:"Aniket" p:studentAddress:"XYX" />
+			
+-------------------------------------------------------------------
+
+==========================================================================================
+==========================================================================================
+##7th Video : How to inject collection types List , Set , Map and Properties.
+Theory:
+
+#Primitive types:
+	<property name ="">
+		<value> value </value>
+	</property>
+			  -OR-
+	<property name="" value="" />
+			  -OR-
+	<bean P:property:Value />
+---------------------------------------------------------------------
+
+#Collection Types:
+
+1.List:
+	<bean>
+		<property name="">
+			<list>
+				<value>10</value>
+				<value>20</value>
+				<value>30</value>
+				<null/>
+			</list>
+		</property>
+	<bean>
+	
+
+2. Set:
+	<bean>
+		<property name="">
+			<Set>
+				<value>10</value>
+				<value>20</value>
+				<value>30</value>
+				<null/>
+			</Set>
+		</property>
+	<bean>
+	
+
+3. Map 
+	<bean>
+		<property name="">
+			<map>
+				<entry key="java" value="2month" />
+				<entry key="python" value ="1month" />
+			</map>
+		</property>
+	<bean>
+
+4. Properties
+
+	<bean>
+		<property name="">
+			<props>
+				<prop key="name">durgesh</prop>
+				<prop key="channelName">TCS</prop>
+			</props>
+		<property>
+	</bean>
+	
+==============================================================================
+===============================================================================
+
+##8th Video : inject collection types :
+Practical
+--------------------------------------------------------------------
+--------------------------------------------------------------------
+#Emp.java
+
+public class Emp{
+
+	//collection types-
+	private String name;
+	private List<String> phones;
+	private Set<String> addresses;
+	private Map<String,String> courses;
+	
+	//getter
+	//setter
+	//constructor
+	//default constructor
+	//toString
+}
+
+-------------------------------------------------------------------
+#config.xml
+
+	<bean name="emp1" class="com.springcore.collections.Emp">
+		<property name="name" value="Aniket" />
+		
+		<property name="phones">
+			<list>
+				<value> 12345 </value>
+				<value> 57345 </value>
+				<value> 5789475 </value>
+			</list>
+		</property>
+		
+		<property name="addresses">
+			<set>
+				<value> abc </value>
+				<value> defg </value>
+				<value> dksjkd </value>
+			</set>
+		</property>
+		
+		
+		<property name="cources">
+			<map>
+				<entry key ="java" value="Ten"/>
+				<entry key ="python" value="four"/>
+			</map>
+		</property>
+		
+	</bean>
+	
+	
+------------------------------------------------------------------
+
+#Main_test.java
+
+public class Main_test{
+
+	public static void main(String args[])
+	{
+	
+		ApplicationContext context = new classPathXMLApplicationContext("com/springcore/collections/config.xml");
+		Emp emp1 = (Emp)context.getBean("emp1");
+		Sout(emp1.getname());
+		sout(emp1.getPhones());
+		sout(emp1.getAddress());
+	}
+}
+
+
+--------------------------------------------------------------------
+additonal:
+1.<null/>
+2.for only one value in list.. -
+<property name="addresses">
+	<value> xyz </value>
+	
+3. empty list -
+<list>
+</list>
+	
+	
+==========================================================================
+=========================================================================
+
+##9th Video :  Injecting Reference Type Practical Video
+<!Reference Injection:-
+
+->Mostly used in Real world applications.
+
+A ka obj
+A is totally depdens on B.
+A required refrence of B to work anything.
+
+B ka obj
+B is dependency.
+	
+	
+----------------------------------------------
+#A.java
+	
+	public class A{
+	
+		private int x;
+		private B obj.
+		
+		//setter;
+		//getter
+		//constructor
+		//toString
+	
+	}
+	
+	
+-----------------------------------------------
+#B.java
+
+	public class B{
+	
+		private int y;
+		
+		//setter;
+		//getter
+		//constructor
+		//toString
+		
+	}
+	
+----------------------------------------------------------
+
+#config.xml
+
+	<bean class="com.springcore.ref.B" name="bref">
+		<property name="y" value = "90"/>
+	</bean>
+	
+	<bean class="com.springcore.ref.A" name="aref">
+		<property name="x" value="12"/>
+		<property name="ob">   //A chya "ob" madhe B cha ref takanar.
+			<ref bean="bref"/>
+		</property>
+		
+		
+		OR-
+		<property name="ob" ref="bref" />
+		
+------------------------------------------------------------
+
+#Main_test class-
+
+public class Test{
+
+	public static void main(String args[])
+	{
+		ApplicationContext context = new ClasspathXMLApplicationContext("path to config.xml");
+		A a = (A)context.getBean("aref");
+		sout(a.getX());
+		sout(a.getOb().getY());
+	}
+}
+
+===================================================================================
+===================================================================================
+
+##10th Video: Constructor Injection Complete Explanation
+
+---------------------------------------------------------------
+#Person.java
+
+public class person
+{
+	private String name;
+	private int personId;
+	
+	//constructor Injection
+	public Person(String name, int personId)
+	{
+		this.name = name;
+		this.personId = personId;
+	}
+	
+	//toString 
+	@Overrid 
+	public String toString(){
+	
+		return this.name+" : "+this.personId;
+	}
+}
+---------------------------------------------------------------------
+
+#Config.xml
+
+<bean class="com.springcore.ci.Person" name="person">
+	<constructor-arg>
+		<value>Aniket</value>
+	</constructor-arg>
+	
+	OR-
+	<constructor-arg value="Aniket"/>
+	<constructor-arg value="12" type="int"/>
+	
+</bean>
+
+*<constructor-arg value="12" type="int"/> = type is used to deal with ambiguity.
+-------------------------------------------------------------------------------------
+
+#Test.java 
+
+public class test
+{
+	public static void main(String args[])
+	{
+		ApplicationContext context = new ClasspathXMLApplicationContext("com/springcore/CI/ciConfig.xml");
+		Person p1 = (Person)context.getBean("person");
+		sout(p1);
+	}
+}
+
+------------------------------------------------------------------------
+=============================================================================================================================================
+=============================================================================================================================================
+
+11/04/25
+###11_V_Ambiguity_Problem_and_its_Solution_with_Constructor_Injection
+
+-------------------------------------------------------------
+#class: Adition:
+public class Adition{
+	private int a;
+	private int b;
+	
+	public Addtion(int a, int b)
+	{
+		this.a = a;
+		this.b = b;
+		System.out.println("Constructor :int, int");
+	}
+
+	//Constructor overloading
+	public Adition(double a, double b)
+	{
+		this.a = (int) a;
+		this.b = (int) b;
+		System.out.println("Constructor :double, double");
+	}
+	
+	public void doSum(){
+		System.out.println("Sum is=" + (this.a + this.b));
+	}	
+}
+-----------------------------------------------------------------
+#config.xml:
+
+	<bean class="com.springcore.ci.Adition" name="add" >
+		<constructor-arg value = "12" />
+		<constructor-arg value = "34" />
+    </bean>
+
+//by default it(spring container) taking String as a arguments.
+//but in this case, there is no String constructor
+//So, now it will follow Top-to-Bottom order.
+(**Jo constructor varti declare kela aasel to call honar, like int constructor will call in above situation.
+
+//if we add - ambiguity occurs
+	public Adition(String a, String b)
+	{
+		this.a = Integer.parseInt(a);
+		this.b = Integer.parseInt(b);
+		System.out.println("Constructor : String, String");	
+	}
+------------------------------------------------------------------
+#**To resolve ambiguity - 
+**or for changing default behaviour-
+	
+	#Giving specific 'type' -
+	<bean class="com.springcore.ci.Adition" name="add" >
+		<constructor-arg value = "12" type="int" />
+		<constructor-arg value = "34" type="int" />
+        </bean>
+
+	#Giving specific 'order' -
+	<bean class="com.springcore.ci.Adition" name="add" >
+		<constructor-arg value = "12" type="int" index="1" />
+		<constructor-arg value = "34" type="int" index="0" />
+        </bean>
+--------------------------------------------------------------------
+#Test.java 
+
+	public class Test{
+		public static void main(String args[])
+		{
+		ApplicationContext context = new ClassPathXmlApplicationContext("com.springcore..");
+		Adition add = (Adition) contex.getBean("add");
+		add.doSum();
+		}
+	}
+	
+	
+	##**conclusion - 
+	>Bydefault priority is - String constructor
+	>But if String Constructor is not present then priority is Top to Bottom.
+	>We can resolve ambiguity problem by - 'type' & 'index'
+====================================================================================
+====================================================================================
+
+###12_V_Life_Cycle_Methods_Of_Spring_Bean -
+-----------------------------------------------------------
+#Life cycle methods of spring bean -
+
+>constructor injection  - done.
+>setter injection       - done.
+----------------------------------------------------------
+when spring container create an object , then there many different stages of bean during bean lifecycle:
+
+#similar to servelet life cycle -
+init -> service -> destroy
+
+#Spring provide two imp methods to every bean:
+1.public void init()  - 
+	for initialization  (config file, database , web service , 	initialization code )
+2.public void destroy()  - 
+	for destroy ( for clean up code , close database connection)
+
+**above two methods are automatically provide to every bean by Spring.
+**We can change the name of these method but Signature must be same.
+	
+##Life Cycle
+Spring container -> we provide bean(java file) to container.
+		 -> configuration file (metadata of bean)
+		 -> Spring container will create obj of spring bean.
+		 -> set the values of properties ( obj instantiate )
+	**Difference with servlet: after properties values set, init() will call.
+		 -> call init() method
+		 -> Then we Read and use the bean
+		 -> destroy() - clean up code / just before the destroying 			of object
+		 -> obj get destroy.
+
+##Configuration technique -
+
+for configure above two method's technique use-
+-> XML
+-> Spring Interface
+-> java Annotation
+
+======================================================================================================================================================
+###13_V_Implementing_Life_Cycle_Methods_of_Spring_bean : Using XML
+
+#Lifecycle using : XML Configuration
+
+-----------------------------------------------------------
+#class Samosa:
+class Samosa{
+	private double price;
+	
+	//getter setter
+	//constructor's
+	//toString
+
+
+**Lifecycle methods so automatically spring will call these.
+	//initialastion
+	public void init(){     //***we can change names also but not signature. just make changes in xml accordingly.
+		Sout("Inside init method");
+	}
+	
+	//destroys
+	public void destroy(){
+		Sout("Inside destroy method");
+	}
+}
+-----------------------------------------------------------
+#config.xml:
+	<bean class="com.springcore.lifecycle.Samosa name="s1"
+		init-method="init" destroy-method="destroy">
+		<property name="price" value="10" />
+	</bean>
+
+-------------------------------------------------------------
+#Test_main class:
+public class test{
+
+	AbstractApplicationContext context = new ClassPathXmlApplicationContext("com/springcore/lifecycle/config.xml");
+
+	Samosa s1 = (Samosa) contex.getBean("s1");
+	Sysetm.out.println(s1);
+	//registering shutdown hook, for calling destroy method.
+	context.registerShutdownHook();
+}
+		
+------------------------------------------------------------
+=======================================================================
+=======================================================================
+###14_V_Implementing_Life_Cycle_Using_Interfaces
+
+#Implementing Bean LifeCycle using Interfaces
+>>Interfaces:
+	1.InitializingBean  - for initialising
+	2.DisposableBean    - for destroying
+
+-----------------------------------------------------------------
+#class Pepsi:
+public class Pepsi implements InitializingBean, DisposableBean{
+	private double price;
+	
+	//getter setter
+	//constructors
+	//toString
+	
+	**error - unimplemented method
+	public void afterPropertiesSet() throws Exception{
+		// init che kam karnar
+		Sout("Taking pepsi");
+	}
+	
+	**error - unimplemented method
+	public void destroy() throws Exception{
+		Sout("Going to put bottle back to the shop");
+	}
+}
+
+--------------------------------------------------------------------
+#config.xml
+
+	<bean class= "" name="p1">
+		<property name="price value="50"/>
+	</bean>
+
+--------------------------------------------------------------------
+
+#class Test
+
+//registering shutdown hook
+context.registerShutdownHook();     //it is compulasary to run destroy method.
+Pepsi p1 = (Pepsi) context.getBean("p1");
+
+
+
+
+***Execution order for particular bean:
+>Init
+>Service
+>Destroy 
+-----------------------------------------------------------------
+
+======================================================================
+======================================================================
+###15_V_Implementing_Life_Cycle_Using_Annotations
+
+##Using Annotations -
+1.@PostConstruct
+2.@PreDestroy
+
+-------------------------------------------------------------------
+public class Example{
+	private String subject;
+
+	//getter -setter
+	//to String
+	//constructor
+	
+	@PostConstruct
+	public void start()
+	{
+		System.out.println("Starting method");
+	}
+	
+	@PreDestroy
+	public void end()
+	{
+		System.out.println("ending method");
+	}
+
+***********************************88
+***	@PostConstruct & @PreDestroy are part of java EE , 
+	**Require to add java.annotation dependency/library in 'pom.xml'    	for java 9 and java_Version > java_9version..
+
+}
+
+-------------------------------------------------------------------
+#config.xml
+<bean class-"com.." name="example">
+	<property name="subject" value="maths" />
+</bean>
+
+-------------------------------------------------------------------
+class Test{
+
+	context.registerShutdownHook();
+	Example example = (Example) context.getBean("example");
+	System.out.println(example);
+
+}
+--------------------------------------------------------------------------------------------------------------
+
+*****By default annotations are disabled, so enable the annotations we have to add following in in config.xml.
+<context:annotation-config/>                = all anotations in project will enable.
+
+ -:This is use to enable all annotation in Spring / Project.
+
+but for only two-
+<bean
+	class="org.springframework.context.annotation.commonAnnotationBeanPostProcessor" />
+</bean>
+
+>ctrl+shift+t :  for getting class path,commonAnnotationBeanPostProcessor.
+---------------------------------------------------------------------
+o/p - 
+starting method
+Example [subject=Maths]
+ending method
+
+===========================================================================
+======================================================================================================================================================
+
+###16_V_Autowired_Annotation_for_Autowiring
+
+##Autowiring in Spring -
+
+"Feature of spring framework in which spring container inject the dependencies automatically."
+-> Autowiring can't be used to inject primitive and string values.
+->It works with reference/ objects only.  
+-> Autowiring - means Spring container automatically do the wiring of obj.
+
+#Two ways of autowiring -
+1.Manually - Programmer - <ref bean=""/>
+2.Automatically         - Spring Container.
+-------------------------------------------------------------------
+#Autowiring -
+	1.XML					
+Autowiring Modes:
+	"no"           - by default 'no' mode aasto. (autowiring enable nahi). <bean tag madhe kahich nahi takle
+	"byName"       - dependency che'name' search karnar conatiner ani mag inject karnar.
+	"byType"       - type seach karega..
+	"constructor"  - constructor use karnar...
+	"autodetect"   - it is deprecated since spring 3
+
+	2.Annotations
+	@Autowired
+
+--------------------------------------------------------------------
+##Autowiring Advantages-
+-> Automatically - dependency injection
+-> Less code 
+
+##Autowiring Disadvantages-
+->No control of programmer
+->It can't be used for primitive and string values.
+
+==========================================================================
+===========================================================================
+
+###17_V_Autowiring_Using_XML_Practical
+
+------------------------------------------------------
+#class Emp
+public class Emp{
+	private Address address;
+	
+	//getter - setter
+	//constructor
+	//to String
+	
+}
+-----------------------------------------------------
+#class Address
+public class Address{
+	private String street;
+	private String city;
+	
+	//getter - setter
+	//to String
+	
+}
+-----------------------------------------------------
+#config.xml
+
+	<bean class="com.springcore.auto.wire.Address" name="address">
+		<property name="street" value="Temp Street"/>
+		<property name="city" value="Delhi"/>
+	</bean>
+	
+	//we have chance to do Autowiring bcz we have to inject object of Address into Emp.
+	<bean class="com.springcore.auto.wire.Emp" name="emp1" autowire="byName" />
+	// 'address' navachi bean aahe ki nahi check karanar otherwise null
+	// byName : ref variable name == any bean in whole config file ?
+	
+	<bean class="com.springcore.auto.wire.Emp" name="emp1" autowire="byType" />
+	// 'Address' type aahe ka nahi check karnar otherwise null
+	// byType : ref variable cha type == in xml file any object of same type ?
+	// jar same type che jast beans/objects aastil tar mag error yenar.
+	
+	<bean class="com.springcore.auto.wire.Emp" name="emp1" autowire="constructor" />
+	// constructor la call karnar
+	
+	<bean class="com.springcore.auto.wire.Emp" name="emp1" autowire="no" />
+	//bydefault 'no' ch aaste
+	
+	//autodetect = debricated
+	
+------------------------------------------------------
+#class Test
+
+public class Test{
+	public static void main(String args[])
+	{
+		ApplicationContext context = new ClassPathXmlApplicationContext("com...");
+		Emp emp1 = (Emp) context.getBean("emp1");
+		//OR
+		Emp emp1 = context.getBean("emp1",Emp.class);
+		Sout(emp1);
+	}
+}
+-----------------------------------------------------------------
+======================================================================
+=======================================================================
+
+###18_V_Autowiring_with_@Autowired
+
+Autowiring_with_@Autowired = for auto injection
+
+#3 ways -
+1. on Setter injections
+2. on property / variable
+3. on constructor injection
+
+----------------------------------------------------
+#class Emp
+public class Emp{
+	
+	//variable/property Autowired annotation
+	@Autowired
+	private Address address;
+	
+	//setter Autowired annotation
+	@Autowired
+	public void setAddress(Address address)
+	{
+		this.address = address;
+	}
+	
+	//constructor
+	//constructor Autowired annotation
+	@Autowired
+	public Emp(Address address){
+		super();
+		this.address = address;
+	}
+	
+	//to String
+}
+-----------------------------------------------------
+#class Address
+public class Address{
+	private String street;
+	private String city;
+	
+	//getter - setter
+	//to String
+	
+}
+-----------------------------------------------------
+#config.xml
+	
+	//for enable Autowired annotation
+	<context: annotation-config/>
+	
+	<bean class="com.springcore.auto.wire.Address" name="address">
+		<property name="street" value="Temp Street"/>
+		<property name="city" value="Delhi"/>
+	</bean>
+	
+------------------------------------------------------
+#class Test
+
+public class Test{
+	public static void main(String args[])
+	{
+		ApplicationContext context = new ClassPathXmlApplicationContext("com...");
+		Emp emp1 = (Emp) context.getBean("emp1");
+		Sout(emp1);
+	}
+}
+--------------------------------------------------------------
+
+================================================================================
+==========================================================================
+
+###19_V_@Qualifier Annotation with Autowiring:
+
+:- if there are more than 2 beans .
+
+@Qualifier - use to kontya beans cha obj pahije te specific sangnyasathi.
+--------------------------------------------------------------------------------
+#class Emp
+public class Emp{
+	
+	@Autowired
+	@Qualifier("address")   // - name of required bean whcih objects we want.
+	private Address address;
+	
+	public void setAddress(Address address)
+	{
+		this.address = address;
+	}
+	
+	public Emp(Address address){
+		super();
+		this.address = address;
+	}
+	
+	//to String
+}
+-----------------------------------------------------
+#class Address
+public class Address{
+	private String street;
+	private String city;
+	
+	//getter - setter
+	//to String
+	
+}
+-----------------------------------------------------
+#config.xml
+	
+	//for enable Autowired annotation
+	<context: annotation-config/>
+	
+	<bean class="com.springcore.auto.wire.Address" name="address">
+		<property name="street" value="Temp Street"/>
+		<property name="city" value="Delhi"/>
+	</bean>
+	
+	<bean class="com.springcore.auto.wire.Address" name="address2">
+		<property name="street" value="Second Street"/>
+		<property name="city" value="Pune"/>
+	</bean>
+	
+------------------------------------------------------
+#class Test
+
+public class Test{
+	public static void main(String args[])
+	{
+		ApplicationContext context = new ClassPathXmlApplicationContext("com...");
+		Emp emp1 = (Emp) context.getBean("emp1");
+		Sout(emp1);
+	}
+}
+
+========================================================================================
+========================================================================================
+###20_V_Spring Standalone Collections using util Schema [List,Map,Properties]:
+
+#non-standalone collections : we can't use following collections whenever we want at any position, bcz, its defined in a particular bean.
+>for list bydefault ArrayList is there.
+>But if we want to modify it then it is disadvantage, so we need Standalone collections.
+
+
+<bean name="emp1" class="com.springcore.collections.Emp">
+	<property name="phones">
+		<list>
+			<value>12344</value>
+			<value>3546</value>
+			<value>575685444</value>
+			<value>65857</value>
+		</list>
+	</property>
+	
+	<property name ="addresss">
+		<set>
+			<value>Delhi</value>
+			<value>Pune</value>
+			<value>Mumbai</value>
+		</set>
+	</property>
+	
+---------------------------------------------------------------------
+---------------------------------------------------------------------
+#standalone-collections
+
+package:com.springcore.standalone.collections
+----------------------------------------------------------------------
+
+#Person.java
+
+public class Person{
+	private List<String> friends;
+	private Map<String, Integer> feestructure;
+	private Properties properties;
+	
+	//getter/setter - property injection
+	//toString
+}
+
+-------------------------------------------------------------------
+
+#Test.java
+
+public class Test{
+	public static void main(String args[])
+	{
+	ApplicationContext con = new ClassPathXmlApplicationContext("com/springcore/standalone/collections/config.xml");
+	Person person1 = con.getBean("person1",Person.class);
+	Sout(person1);
+	//for getting class name.
+	Sout(person1.getFriends().getClass().getName());
+	sout("_________________");
+	sout(person1.getFeestrcture());
+	sout(person1.getFeestrcture().getClass().getName());
+	
+	sout("_________________");
+	sout(person1.getProperties());
+	}
+}
+
+--------------------------------------------------------------------
+#config.xml
+
+	xmlns:util="http://www.springframework.org/schma/util"
+	
+	http://www.springframework.org/schema/util
+	http://www.springframework.org/schema/util/spring-util.xsd
+	
+**************************************************************************
+	<!--standalone list -->
+	
+	<util:list list-class="java.util.LinkedList" id="mybestfriends">     ***//if we want vector we can change from here bcz its a standalone now.
+		<value>Aman</value>
+		<value>Rman</value>
+		<value>Pavan</value>
+	</util:list>
+***************************************************************************	
+	
+	<!--standalone map -->
+	
+	<util:map map-class="java.util.HashMap" id="fees">
+		<entry key ="Spring" value="8000"/>
+		<entry key ="SpringBoot" value="18000"/>
+		<entry key ="Hibernate" value="2000"/>
+	</util:map>
+
+*************************************************************************
+
+	<!--standalone properties -->
+	
+	<util:properties" id="dbconfig">
+		<prop key ="driver" > com.mysql.jdbc.Driver </prop>
+		<prop key ="username" > durgesh </prop>
+		<prop key ="password" > XMY@123 </prop>
+	</util:properties>
+	
+*****************************************************************************
+
+	<bean class="com.springcore.standalone.collections.Person" name="person1">
+		<property name="friends">
+			<ref bean="mybestfriends"/>
+		</property>
+		
+		OR
+		<property name="friends" ref="mybestfriends" />
+		<property name="feestructure" ref="fees" />
+		<property name="properties" ref="dbconfig" />
+	</bean>
+
+------------------------------------------------------------------------
+
+============================================================================================
+============================================================================================
+###21_V_Stereotype Annotations | @Component Annotation
+
+
+These annotations are used to create Spring beans automatically in the application context. 
+@Component annotation is the main Stereotype Annotation.
+
+->xml replaced by annotations
+->annotations are consised and easy.
+-------------------------------------------------------
+#exmaple-
+#Package
+com.springcore.steriotype:
+-------------------------------------------------------
+#class Student
+
+import org.springframework.stereotype.Component;
+
+@Component("ob")           //this comes from sterioConfig so called stereotype annotation.
+class Student{
+
+	@Value("Aniket")
+	private String studentName;
+	
+	@Value("Pune")
+	private String city;
+	
+	//setter
+	//getter
+	//toString
+}
+
+--------------------------------------------------------
+#class Test
+class Test{
+
+	ApplicationContext con = new ClasspathXmlApplicationContext("com/springcore/steroConfig.xml");
+	Student student = con.getBean("ob",Student.class);
+	System.out.println(student);
+}
+
+---------------------------------------------------------
+#config.xml
+sterioConfig.xml
+
+<beans...
+
+	<context:component-scan base-package="com.springcore.steriotype"/>
+	//This will scan the package and its subpackages as well.
+	
+	***& now there is not need to declare a bean. we directly use annotation.
+
+</beans>
+----------------------------------------------------------
+
+===========================================================================================
+===========================================================================================
+
+###V_22_ Collections with @Value:
+
+>*2_STEP'S :
+	1st: make standalone collections in config.xml
+	2nd: add : @Value("#{temp}") to variable..
+
+-----------------------------------------------
+@Component("ob")        
+class Student{
+
+	@Value("Aniket")
+	private String studentName;
+	
+	@Value("Pune")
+	private String city;
+	
+	@Value("#{temp}")
+	private List<String> address;
+	
+	//setter
+	//getter
+	//toString
+}
+
+----------------------------------------------
+#config.xml
+sterioConfig.xml
+
+<beans...
+
+	**Add standalone Util imports.
+
+	<context:component-scan base-package="com.springcore.steriotype"/>
+	
+	<Util:list list-class="java.util.ArrayList" id="temp">
+		<value>Lucknow</value>
+		<value>Delhi</value>
+		<value>Kanpur</value>
+	</util:list>
+
+</beans>
+
+--------------------------------------------------
+
+#class Test
+public class Test{
+
+	public static void main(String args[])
+	{
+		ApplicationContext con = new ClasspathXmlApplicationContext("com/springcore/steroConfig.xml");
+		Student student = con.getBean("ob",Student.class);
+		System.out.println(student);
+		
+		System.out.println(student.getAddress());
+		System.out.println(student.getAddress().getClass().getName());
+	}
+}
+
+========================================================================================================================
+=========================================================================================================================
+###V_23_Spring Bean Scope | Singleton | Prototype | how to configure scope spring.
+
+
+>many times in our application we need some object same throughout the application and sometime different objects for that reason Scope is imp.
+
+#scopes :-
+	>Singleton
+	>Prototype
+	>request          - http request specific (use when we deal with Spring web app)
+	>session          - http session specific -||-
+	>globalsession
+	
+	
+	basically we use singletone and prototype of objects scope.
+	we have to ask to spring container for scope-type of objets.
+	
+	>byDefault it is Singleton scope.
+	
+	Singleton scope  -  Only one object is created by Spring Container.
+						jevva aapan ekhdya class la configure karto ani tycha obj ha spring-conatiner la magato tevva spring-conatiner single obj tayar karto.
+						only one object is there , as per our requests/call every time same obj refrence will get.
+				
+	prototype scope  -  at every call different/new objects is created by Spring Container.
+	
+----------------------------------------------------------------------------------
+
+**Configure bean scope:-
+	
+	#For XML file:-
+	
+	<bean class=" " name=" " scope=" " />
+----------------------------------------------------------------------------------
+	#For annotation:-
+	
+	@Component
+	@Scope(" ")
+	class Student{
+	       ---
+	}
+	
+----------------------------------------------------------------------------------
+eg. byDefault Singleton-
+
+#class Test
+public class Test{
+
+	public static void main(String args[])
+	{
+		ApplicationContext con = new ClasspathXmlApplicationContext("com/springcore/steroConfig.xml");
+		Student student = con.getBean("ob",Student.class);
+		System.out.println(student.hashCode());  
+		
+		Student student2 = con.getBean("ob",Student.class);
+		System.out.println(student2.hashCode());
+		
+		=>above both hashCodes are same bcz its Singleton scope.
+	}
+}
+---------------------------------------------------------------------------------
+
+eg. prototype with annotation -
+
+@Component("ob")        
+@Scope("prototype")              //by adding this statement only Spring container will create new objects every time.
+class Student{
+
+	@Value("Aniket")
+	private String studentName;
+	
+	@Value("Pune")
+	private String city;
+	
+	@Value("#{temp}")
+	private List<String> address;
+	
+	//setter
+	//getter
+	//toString
+}
+------------------------------------------------------------------------------------
+	
+eg. prototype with xml -
+
+public class Teacher
+{
+
+}
+
+---------------------------------
+config.xml -
+
+<bean class="com.springcore.stereotype.Teacher" name="teacher"/>                            :- Singleton
+<bean class="com.springcore.stereotype.Teacher" name="teacher" scope="prototype" />         :- Prototype
+
+---------------------------------
+
+Test -
+
+	Teacher t1 = con.getBean("teacher",Teacher.class);
+	Teacher t2 = com.getBean("teacher",Teacher.class);
+	
+	System.out.println(t1.hashCode());
+	System.out.println(t2.hashCode());
+	
+	
+	>>Both hashCodes are different !! both different objects provided by Spring Container.
+
+============================================================================================================================================================
+============================================================================================================================================================
+
+###V_24_Spring Expression Language | SpEL |
+
+ : is a feature of the Spring framework that enables querying and manipulating object graphs at runtime.
+ : supports Parsing and executing expression with the help of @Value annotations.
+
+-------------------------------------------------------------------------------
+#Example of expression:
+@Value("#{temp}")
+private List<String> address;
+
+>Runtime la he expression solve honar. Automatically it will solve and then @value will inject value into respective property.
+
+**Expression language supports :
+	1.Evaluate , Parsing &
+	2.Executing the expression.
+	
+--------------------------------------------------------------------------------
+
+Expression  :  @Value("#{expression}")   
+			   
+			   //variable , object which is returning something , premitive type value, expression , static methods , ternary operators.
+			   //Claases , Variable, methods, Constructors, Objects, Symbols
+			   //char,numerics, operators, keywords, and special symbols which return a value.
+	           //All type of expression are supported here.
+				
+				
+				eg.
+				@value("#{11+22}")
+				
+				eg. ternary operators
+				@value("#{8>6?88:55"})
+			
+---------------------------------------------------------------------------------
+//Another way to use SpEL : using Spring expression Language API :
+
+			SpelExpressionParser temp = new SpelExpressionParser();
+			Expression expression = temp.parseExpression("22+78");
+			System.out.println(expression.getValue());
+				
+
+**Practical Done!!
+======================================================================================================================================================
+======================================================================================================================================================
+
+###V_25_How to invoke static method , variables and creating object:
+
+syntax :  T(class_name).method_name(parameter)
+		  T(class).variable
+		  new Object(value)
+		  
+Example:
+		//static method
+		@Value("#{ T(java.lang.Math).sqrt(144)}")
+		private int z;
+		
+		//static variable
+		@Value("#{ T(java.lang.Math).PI}")
+		private double PI;
+		
+		//how to create objects?
+		@Value("#{new java.lang.String('Aniket Phand')}")
+		private String name;
+		
+=======================================================================================================================================================
+=======================================================================================================================================================
+
+###V_26_Boolean type with SpEL:
+
+***whatever expression we write it should be resolve into boolean type:
+
+//Boolean type 
+	@Value("#{5>2}")
+	private boolean isActive;
+	
+========================================================================================================================================================
+========================================================================================================================================================
+
+###V_27_Removing Complete XML for Spring Configuration | @Configuration | @ComponentScan | @Bean Annotation
+
+
+Till this point we did xml based configuration, now -
+***Use of Java Annotation based configuration :
+
+example_1:
+---------------------------------------------------------------
+---------------------------------------------------------------
+package com.springcore.javaconfig;
+
+import org.springframework.stereotype.Component;
+
+
+@Component("firststudent")
+public class Student {
+
+	public void study()
+	{
+		System.out.println("Student is reading a book!!");
+	}
+}
+---------------------------------------------------------------
+package com.springcore.javaconfig;
+
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+@ComponentScan(basePackages = "com.springcore.javaconfig")
+public class JavaConfig {
+	
+}
+----------------------------------------------------------------
+package com.springcore.javaconfig;
+
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class DemoMain {
+
+	public static void main(String[] args) {
+		
+		ApplicationContext context = new AnnotationConfigApplicationContext(JavaConfig.class);
+		Student student = context.getBean("firststudent",Student.class);
+		System.out.println(student);
+		student.study();
+	}
+}
+---------------------------------------------------------------------------
+---------------------------------------------------------------------------
+
+## @Bean :-
+
+>Returning object with the help of @Bean annotation:
+
+eg. 
+
+package com.springcore.javaconfig;
+
+import org.springframework.stereotype.Component;
+
+
+//@Component("firststudent")
+public class Student {
+
+	public void study()
+	{
+		System.out.println("Student is reading a book!!");
+	}
+}
+--------------------------------------------------------------------------
+package com.springcore.javaconfig;
+
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.ComponentScan;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+//@ComponentScan(basePackages = "com.springcore.javaconfig")
+public class JavaConfig {
+	
+	@Bean                                                or  @Bean(name = {"student","temp","con"})
+	public Student getStudent(){
+		//creating a new student object
+		Student student = new Student();
+		return student;
+	}
+}
+--------------------------------------------------------------------------------
+package com.springcore.javaconfig;
+
+import org.springframework.context.ApplicationContext;
+import org.springframework.context.annotation.AnnotationConfigApplicationContext;
+
+public class DemoMain {
+
+	public static void main(String[] args) {
+		
+		ApplicationContext context = new AnnotationConfigApplicationContext(JavaConfig.class);
+		Student student = context.getBean("getStudent",Student.class);
+		System.out.println(student);
+		student.study();
+	}
+}
+--------------------------------------------------------------------------------------
+---------------------------------------------------------------------------------------
+
+**Conclusion :-
+#3 ways to configure bean :-
+	>XML file
+	>annotation : @ComponentScan() 
+	>Java Configuration : @Bean annotation 
+
+
+
+=============================================================================================================
+=============================================================================================================
+
+# V_28th  :- Spring JDBC
+	28 - 40
+	
+#  Spring Hibernate  
+	41 - 46
+	
+# Spring MVC
+
+
++++++++++++++++++++++++++++++++
+
+#Spring core - 1 to 27.
+#Spring jdbc - 28 to 40. 
+
+**** SPRING JDBC ****
+
+-- spring core, dependecy injection, type of dependecy injection, Autowiring, etc..
+================================================================================
+================================================================================
+###V_28_What is Spring JDBC | Why to use Spring JDBC |
+
+
+##Spring JDBC : " is a powerful mechanism to connect to the database and execute SQL queries "
+
+
+-------------------------------------------------------------------------------
+
+Java Program <----->       Spring JDBC module     <------>    Database
+			     (JdbcTemplate)
+
+--------------------------------------------------------------------------------
+
+Spring-Jdbc internally uses JDBC, but as compare to JDBC, Spring-Jdbc having more features.
+
+#JDBC Concept :-
+
+	>JDBC is API to perform operation with database.
+	>There is problem with core JDBC for programmers.
+#Problems of JDBC :
+	1.We need to write a lot of code.
+		-Connection open
+		-statement
+		-execute
+		-connection close
+	2.Exception Handling Problem: 'checked Exception'
+		SQL Exception - 'checked exception'
+		- we need to write try - catch for all jdbdc code.
+		- in all methods we need to through exception..
+
+	3.Repeating of all these codes from one to another database logic is a time consuming task.
+		-code repetation, redundancy writing same line of code again and again.
+
+	>time consuming process, complex..
+
+
+#Spring JDBC :-
+	
+	>Solution of JDBC problems are provided by Spring-Jdbc.
+	>Spring JDBC provide class- "JbdcTemplate" which has all the important methods to perform operations with database.
+	>We just need the object of "JdbcTemplate".
+
+
+---------------------------------------------------------------------
+DataSource(Interface)       
+: source which contain all the information of your database such as URL,Username,Password, Driver class.
+
+	|implements
+
+DriverManagerDataSource(Implented class) 
+
+*parent chya object chya evaji child cha object deu shakto.
+
+	driverClassName=?
+	url=? (protocol, subprotocol, location..)
+	username=?
+	password=?
+
+	| object of "DriverManagerDataSource" can be given to "dataSource" property
+	
+	|
+	dataSource
+	|
+	Jdbc Template
+	|
+	queries-> fire
+	insert, delete, update, select,...
+-------------------------------------------------------------------------
+
+JdbcTemplate methods:
+
+update()->insert,update,delete...
+execute()->select queries...
+	
+=================================================================================
+=================================================================================
+
+###V_29_Creating new Maven Project | Adding Spring JDBC Dependencies
+
+#New Manven Project - "springjdbc"
+->adding dependencies in pom.xml - match all versions
+	>spring-core
+	>spring-context
+	>spring-jdbc
+	>spring-connector-java
+->update project
+
+=================================================================================
+=================================================================================
+
+###V_30_Database setup | Configuring Jdbc Template to execute query 
+
+url=? (protocol, subprotocol, location..)
+	protocol - which technology we are using
+	subprotocol - database
+	location - ip address of system where database is there.(//Localhost)
+	port number
+	database name
+
+>video_Mysql_version - 5.7
+
+>show databases;
+>create database springjdbc;
+>use springjdbc;
+>create table student(id int primary key, name varchar(100) not null, city varchar(200) );
+>show tables;
+
+>insert into student(id,name,city) values(123,'Aniket','Pune');
+>select *from student
+>desc student;
+
+
+--------------------------------------------------------------------------------
+#Class Student - pojo class
+
+public class Student{
+
+	private int id;
+	private String name;
+	priate String city;
+
+	//default constructor
+	public Student(){
+	}
+
+	//para constructor
+
+	//setter, getter
+	//toString
+}
+
+---------------------------------------------------------------------------------
+#config.xml
+ configuration file for bean declaration:
+
+<bean class="org.springframework.jdbc.datasource.DriverManagerDataSource" name="ds">
+	<property name="driverClassName" value="com.mysql.jdbc.Driver" />
+	<property name="url" value="jdbc:mysql://Localhost:3306/springjdbc"/>
+	<property name="username" value="root"/>
+	<property name="password" value="xyz"/>
+</bean>
+
+<bean class="org.springframework.jdbc.core.JdbcTemplate" name="jdbcTemplate" />
+	<property name="dataSource">
+		<ref bean="ds"/>
+	</property>
+
+	OR
+	name="jdbcTemplate" p:dataSource-ref="ds" />
+</bean>
+
+---------------------------------------------------------------------------------
+#Class App
+
+public class App{
+	
+	public static void main(String[] args)
+	{
+		System.out.println("");
+	}
+}
+
+---------------------------------------------------------------------------------
+=================================================================================
+=================================================================================
+
+###V_31_Inserting data to database using Spring JDBC | Best Practice 
+
+
+#Class App
+
+public class App{
+	
+	public static void main(String[] args)
+	{
+		System.out.println("My program started...");
+		//spring jdbc->JdbcTemplate
+		ApplicationContext context = new ClassPathXmlApplicationContext("com/spring/jdbc/config.xml");
+JdbcTemplate template = context.getBean("jdbcTemplate", JdbcTemplate.class);
+
+//insert query
+String query = "insert into student(id,name,city) values(?,?,?)";
+
+//fire query
+int result = template.update(query,456,"Aniket Phand","Pune");
+System.out.println("number of record inserted.."+result);
+	}
+}
+
++=+======++==++++=++=++++++=====++++==+==++++======++==+++=============++++===
+--------------------------------------------------------------------------------
+			Design Pattern-
+---------------------------------------------------------------------------------
+Its working but,
+***Above is not recomeneded way of doing this.
+
+>sql-yog - 64-bit download.
+
+-------------------
+#new design pattern - for industry level.
+
+----------------------------------------------------------------------------
+#Interface StudentDao
+com.spring.jdbc.dao
+
+Public Interface StudentDao{
+	public int insert(Student student);
+}
+
+-----------------------------------------------------------------------------
+#class StudentDaoImpl
+
+public class StudentDaoImpl implements StudentDao{
+
+	private JdbcTemplate jdbcTemplate;
+	//setter,getter
+
+	public int insert(Student student);
+	{
+		//insert query
+		String query = "insert into student(id,name,city) values(?,?,?)";
+		int r = this.jdbcTemplate.update(query,student.getId(),student.getName(),student.getCity());
+		return r;
+	}
+}
+
+--------------------------------------------------------------------------
+com.spring.jdbc.entities
+
+>move Student.java in this.
+
+--------------------------------------------------------------------------
+
+#config.xml
+
+<bean class="org.springframework.jdbc.datasource.DriverManagerDataSource" name="ds">
+	<property name="driverClassName" value="com.mysql.jdbc.Driver" />
+	<property name="url" value="jdbc:mysql://Localhost:3306/springjdbc"/>
+	<property name="username" value="root"/>
+	<property name="password" value="xyz"/>
+</bean>
+
+<bean class="org.springframework.jdbc.core.JdbcTemplate" name="jdbcTemplate" />
+	<property name="dataSource">
+		<ref bean="ds"/>
+	</property>
+
+	OR
+	name="jdbcTemplate" p:dataSource-ref="ds" />
+</bean>
+
+<bean class"com.spring.jdbc.dao.StudentDaoImpl" name="studentDao">
+	<property name="jdbcTemplate" ref="jdbcTemplate"/>
+</bean>
+
+----------------------------------------------------------------------------
+
+
+#Class App
+
+public class App{
+	
+	public static void main(String[] args)
+	{
+		System.out.println("My program started...");
+		//spring jdbc->JdbcTemplate
+		ApplicationContext context = new ClassPathXmlApplicationContext("com/spring/jdbc/config.xml");
+
+StudentDao studentDao = context.getBean("studentDao",StudentDao.class);
+Student student= new Student();
+student.setId(111);
+student.setName("Aniket");
+student.setCity("Licknow");
+
+int result = studentDao.insert(student);
+System.out.println("student added "+ result);
+	}
+}
+
+-----------------------------------------------------------------------------
+***conclusion-
+
+>DaoImpl - for loose coupling
+
+>interface and its implemnetion class(for actual work)
+
+*for inserting any data - studentDao.insert(student); anytimes..
+*if any changes we want, we just need to make changes in implementation class, no need to modify interfaces.
+
+
+==================================================================================================================================================================
+
+###V_32_Update Operation using Spring Jdbc
+
+
+------------------------------------------------------------------------------
+#Interface StudentDao
+com.spring.jdbc.dao
+
+Public Interface StudentDao{
+	//for insert
+	public int insert(Student student);
+	
+	//for update
+	public int change(Student student);
+
+	//for delete
+	public int delete(int studentId);
+}
+
+------------------------------------------------------------------------------
+#class StudentDaoImpl
+
+public class StudentDaoImpl implements StudentDao{
+
+	private JdbcTemplate jdbcTemplate;
+	//setter,getter
+
+	public int insert(Student student);
+	{
+		//insert query
+		String query = "insert into student(id,name,city) values(?,?,?)";
+		int r = this.jdbcTemplate.update(query,student.getId(),student.getName(),student.getCity());
+		return r;
+	}
+
+	//updating data
+	public int change(Student student)
+	{
+		String query = "update student set name=?, city=? where id=?";
+		int r = this.jdbcTemplate.update(query,student.getName(),student.getCity(),student.getId());
+		return r;
+	}
+
+	//delete data
+	public int delete(int studentId){
+		String query = "delete from student where id=?";
+		int r = this.jdbcTemplate.update(query,studentId);
+		return r;
+	}
+}
+
+--------------------------------------------------------------------------------
+
+#Class App
+
+public class App{
+	
+	public static void main(String[] args)
+	{
+		System.out.println("My program started...");
+		//spring jdbc->JdbcTemplate
+		ApplicationContext context = new ClassPathXmlApplicationContext("com/spring/jdbc/config.xml");
+StudentDao studentDao = context.getBean("studentDao",StudentDao.class);
+
+//For Insert:
+//Student student= new Student();
+//student.setId(111);
+//student.setName("Aniket");
+//student.setCity("Licknow");
+//int result = studentDao.insert(student);
+//System.out.println("student added "+ result);
+
+
+//For Update:
+Student student = new Student();
+student.setId(old_Id);
+student.setName("Raj");
+student.setCity("Chennai");
+int result = studentDao.change(student);
+System.out.println("data changed "+ result);
+
+
+//For Delete:
+int result = studentDao.delete(666);
+System.out.println("deleted "+ result);
+
+	}
+}
+
+=============================================================================
+=============================================================================
+
+###V_33_Delete Operation using Spring JDBC :
+
+
+//delete data
+	public int delete(int studentId){
+		String query = "delete from student where id=?";
+		int r = this.jdbcTemplate.update(query,studentId);
+		return r;
+	}
+
+
+============================================================================
+============================================================================
+
+###V_34_ROW_Mapper_Concept :
+
+
+#For fetch Single object(T) :
+public T queryForObject(String sql, RowMapper<T> rowMapper, Object args)
+
+#For fetch List of objects(T):
+public List<T> query(String sql,RowMapper<T> rowMapper)
+
+
+**RowMapper :-
+
+"RowMapper converts ResultSet to Object."
+
+**String sql :- select query.
+
+
+	*ResultSet Obj -> Row Mapper -> class Obj*
+			      |
+		implementation of row mapper
+
+#RowMapper - is Interface, which converts ResultSet Obj to class Obj.
+	    basically maps result set's Row to class Object.
+
+
+================================================================================
+================================================================================
+>Row Mapper Practical -
+
+###_V_35_Selecting Single Object using Spring Jdbc | Row Mapper Practical Program
+
+-----------------------------------------------------
+#interface StudentDao -
+public Student getStudent(int studentId);
+----------------------------------------------------
+#StudentDaoImpl -
+public Student getStudent(int studentId)
+{
+	String query = "select *from student where id=?";
+	RowMapper<Student> rowMapper = new RowMapperImpl();
+	Student student = this.jdbcTemplate.queryForObject(query,roq=wMapper,studentId);
+
+	return student;	
+}
+
+
+---------------------------------------------------
+#new class in: com.spring.jdbc.dao-
+
+public class RowMapperImpl implements RowMapper<Student>{
+	public Student mapRow(ResultSet rs, int rowNum) throws SQLException{
+
+		Student student = new Student();
+		student.setId(rs.getInt(1));
+		student.setName(rs.getString(2));
+		student.setCity(rs.String(3));
+		return student;
+	}
+}
+-------------------------------------------------
+
+class - App.java
+
+Student student = studentDao.getStudent(222);
+System.out.println(student);
+---------------------------------------------------
+
+Execution flow - 
+>studentDao.getStudent(222)
+>getStudent() at runtime polymorphism it will call implemenation class method call "getStudent()" method
+>Sql Query
+>RowMapper obj  but RowMapper is interface so make its implemenation class.
+>Create obj and set the retrive data into obj.(resultSet to row obj)
+>jdbcTemplate.queryForObject(query,rowMapper,studentId) method.
+>print obj in MainClass.
+
+
+***Less code as compare to Normal JDBC.
+
+
+================================================================================
+================================================================================
+###_V_36_Selecting Multiple Objects using Spring Jdbc
+
+#For fetch List of objects(T):
+public List<T> query(String sql,RowMapper<T> rowMapper)
+
+--------------------------------------------------------------------
+public List<Student> getAllStudents();
+
+--------------------------------------------------------------------
+//Selecting multiple students
+public List<Student> getAllStudents()
+{
+	String query = "select *from student";
+	List<Student> students = this.jdbcTemplate.query(query,new RowMapperImpl());
+	return students;
+}
+
+--------------------------------------------------------------------
+List<Student> students = studentDao.getAllStudent();
+for(Student s: students)
+{
+	System.out.println(s);
+}
+---------------------------------------------------------------------
+
+===============================================================================
+===============================================================================
+
+###_V_37_Spring Jdbc Configuration without XML :
+
+-------------------------------------------------------------
+new class- jdbcConfig.java
+com.spring.jdbc 
+
+@Configuration
+public class JdbcConfig{
+
+	@Bean("ds")
+	public DataSource getDataSource()
+	{
+		DriverManagerDataSource ds = new DriverManagerDataSource();
+		ds.setDriverClassName("com.mysql.jdbc.Driver");
+		ds.setUrl("jdbc:mysql://localhost:3306/springjdbc");
+		ds.setUsername("root");
+		ds.setPassword("root");
+		return ds;
+	}
+
+	@Bean("jdbcTemplate")
+	public JdbcTemplate getTemplate()
+	{
+		JdbcTemplate jdbcTemplate = new JdbcTemplate();
+		jdbcTemplate.setDataSource(getDataSource());
+		return jdbcTemplate;
+
+	}
+
+	
+	@Bean("studentDao")
+	public StudentDao getStudentDao()
+	{
+		StudentDaoImpl studentDao = new StudentDaoImpl();
+		studentDao.setJdbcTemplate(getTemplate());
+		return studentDao;		
+	}
+}
+
+--------------------------------------------------------------------
+
+#class App-
+
+ApplicationContext context = new AnnotationConfigApplicationContext(jdbcConfig.class);
+
+
+=============================================================================
+=============================================================================
+
+###_V_41_Autowiring with Spring Jdbc 
+
+jdbc_V-11:
+
+
+**No required to inject dependency manually
+
+-----------------
+Add-
+
+@Configuration
+@ComponentScan(basePackages = {"com.spring.jdbc.dao"})
+public class JdbcConfig{
+
+	removed StudentDao bean.
+}
+
+-------------------
+Add-
+
+@Component("studentDao")
+public class StudentDaoImpl implements StudentDao{
+
+	@Autowired
+	private JdbcTemplate jdbcTemplate;
+
+	or we can add @Autowired at setter method also- 
+
+	@Autowired
+	public void setJdbcTemplate()...
+}
+
+------------------------------------------------------------------------------
+
+==============================================================================
+==============================================================================
+
+Spring Jdbc End !!!
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+>>>>Spring Hibernate start :-
+
+//Syllabus:
+>Normal JDBC
+>Normal Hibernate
+>Spring Jdbc
+>Spring Hibernate
+
+###V_1_Introduction to Spring ORM - Hibernate
+------------------------------------------------------------------------------------------------------------
+
+ORM tools/frameworks - Hibernate , Oracle TopLink , MyBatis , Apache OpenJPA
+ORM - Object Relational Mapping
+
+"Spring ORM" - "Integration of Spring with ORM"
+
+>Spring + Hibernate,Toplink,iBatis
+>Spring framework + Hibernate framework
+------------------------------------------------------------------------------------------------------------
+
+#Advantage of Using Spring ORM:- (basically features of ORM only)
+	>Less codding is required as compare to normal hibernate.
+		>for data insertion transaction management code
+		>session open code
+		>session factory get code
+	:But if we use Spring+Hibernate this code is not require.
+	:Just need HibernateTemplate object = Spring ORM object.
+
+	>Easy to test
+		>IOC container - easily testable, we get the modules of unitTesting 
+	
+	>Better exception handling
+	>Integrated transaction management
+
+	++ All Spring Advantages,features & benefits .
+
+------------------------------------------------------------------------------------------------------------
+#Working with Database:-
+
+#Traditional JDBC approach:-
+
+                                     
+Java Program     ----------->       JDBC        ---------->   Database
+				<-----------                    <----------
+				 (Response)
+
+
+>we have to make a request
+>jdbc will contact to database
+>database return a response to Jdbc
+>from Jdbc's resultSet/object will get response
+>manually we put the data into object.
+
+*Again & again we have to repeate the same thing, for that we are using ORM.
+
+-------------------------------------------------------------------------------------------------------------
+
+#Traditional Hibernate approach:-
+
+								(field's mapping)
+Java Program <-----------------------------------------------------> DataBase
+	     ------------------------->ORM |
+	     <--------------------------
+				(Response Object)
+
+
+>class Field's maps with table name.
+>mapping done with the help of xml & annotations.
+
+>We have to give input(Obj) to ORM then ORM will do Mapping and return response Obj.
+
+--------------------------------------------------------------------------------------------------------------
+
+
+#How to work with Spring ORM:-
+
+#HibernateTemplate:-
+
+"HibernateTemplate is a class which provide all the functionalities to perform the opeartions with database"
+We need obj of HibernateTemplate class for use in dao.
+
+HibernateTemplate class method -
+	>Save
+	>Update
+	>Insert
+	>Get
+	>loadAll
+
+
+----------------------------------------------------------------------------------------------------------------
+
+How to get HibernateTemplate obj- ?
+
+
+
+ProductDao --------------->HibernateTemplate------------------->SessionFactory
+[Dao class]                  [class]                             [Interface]
+								|
+								|
+								|
+								|
+                                                                
+							LocalSessionFactoryBean
+							    [child class]
+								
+			
+'LocalSessionFactoryBean' require 3 things-
+	1.DataSource - databaseProperties.
+	2.Hibernate Properties 
+		>set dilect,sql properties set,etc..
+	3.AnnotatedClasses (entities..) /or xml file
+		
+
+=================================================================================================================
+=================================================================================================================
+
+###_V_2_Spring ORM Complete Setup | New Project | Adding Dependencies in Detail
+
+
+-----------------------------------------------------------------------------------------------------------------
+>New Project - Maven
+>package - com.spring.orm
+>pom.xml - dependecies:
+		springcore
+		springcontext
+		springMySqlConnector
+		spring-orm
+		hibernate-core
+	
+===================================================================================================================	
+===================================================================================================================
+
+###_V_3_&_4_Adding Configuration File | Creating Entities | Creating Dao for Spring ORM Project.
+
+##Video - 4 : Complete Configuration of spring ORM step by step.
+
+#configuration file-
+>src/main/java - config.xmls
+
+>com.spring.orm - create subpackage: entities
+								   : dao
+	
+---------------------------------------------------------------------------------------------------------------------
+#Student entity:-
+
+for making a class as Entity - @Entity
+
+@Entity
+@Table(name="student_details")
+public class Student{
+
+	@Id
+	@Column(name="student_id")
+	private int studentId;
+	@Column(name="student_name")
+	private String studentName;
+	@Column(name="student_city")
+	private String studentCity;
+
+	//constructor default, parameter
+	//getter/setter	
+}
+
+----------------------------------------------------------------------------------------------------------------------
+
+#Student dao:-
+
+>All methods related to Student storing...
+
+public class StudentDao{
+
+	private HibernatTemplate hibernateTemplate;
+
+	//getter,setter
+
+	//save student
+	@Transactional  - for write operation on db
+	public int insert(Student student)
+	{
+		Integer i = (Integer)this.hibernateTemplate.save(student);
+		return i;
+	}
+
+}
+
+
+-----------------------------------------------------------------------------------------------------------------------
+
+#Config.xml:-
+
+**For enabling @Transactional annotation
+>copy p schema line - p chya jagi tx
+>schema location - copy last 2 lines - context chya jagi tx
+
+<tx:annotation-driven/>
+
+
+//dataSource ch obj create karnyasathi-
+<bean class-"....DriverManagerDataSource" name="ds">
+	<property name="driverClassName" value="com.mysql.jdbc.driver"/>
+	<property name="url" value="jdbc:mysql://Localhost:3306/springjdbc"/>
+	<property name="username" value="root"/>
+	<property name="password" value="1332"/>
+</bean>
+
+//LocalSessionFactoryBean cha obj create karnyasathi-
+<bean class="....LocalSessionFactoryBean" name="factory">
+	
+	<!--data source-->
+	<property name="dataSource" ref="ds"></property>
+
+	<!-- hibernate properties -->
+	<property name="HibernateProperties>
+		<props>
+			<prop key="hibernate.dialect">org.hibernate.dialect.MySQL57Dialect</prop>
+			<prop key="hibernate.show_sql">true</prop>
+			<prop key="hibernate.hbm2ddl.auto">update</prop>//for table creation 
+		</props>
+	</property>
+
+	<!-- annotated classes -->
+	<property name="annotatedClasses">
+		<list>
+			<value>
+				com.spring.orm.entities.Student
+			</value>
+		</list>
+
+</bean>
+
+
+//HibernateTemplate cha obj create karnyasathi- & also require sessionFactory obj
+<bean class="...HibernateTemplate" name="hibernateTemplate">
+	<property name="sessionFactory" ref="factory"></property>
+</bean>
+
+
+//StudentDao cha object create karnyastahi-  & also require hibernateTemplate obj
+<bean class="com.spring.orm.dao.StudentDao" name="studentDao">
+	<property name="hibernateTemplate" ref="hibernateTemplate"></property>
+</bean>
+
+
+<!-- Hibernate transaction manager , for write operations-->
+<bean class="org.springframework.orm.hibernate5.HibernateTransactionManger"  name="transactionManager">
+	<property name="sessionFactory" ref="factory"></property>
+</bean>
+
+----------------------------------------------------------------------------------------------------------------------
+
+#Class App
+
+public class App
+{
+	public static void main(String args[])
+	{
+ApplicationContext context = new ClassPathXmlApplicationContext("config.xml");
+StudentDao studentDao = context.getBean("StudentDao",StudentDao.class);
+
+Student student = new Student(1234,"Aniket Phand","Chennai");
+int r = studentDao.insert(student);
+System.out.println(""done "+r);
+	}
+}
+
+>Finally we did it...bahut asan hai agar steps proper follow karo aur concept samjhoge to!!
+-----------------------------------------------------------------------------------------------------------------------
+
+=======================================================================================================================
+=======================================================================================================================
+
+###V_5_Complete CURD operations using Spring ORM:
+
+
+CURD->
+C:Create
+U:Update
+R:Read
+D:Delete
+
+-----------------------------------------------------------------------------------------------------------------------
+//Read Operation-
+
+//get the single data(object)
+public Student getStudent(int studentId)
+{
+	Student student = this.hibernateTemplate.get(Student.class, studentId);
+	return student;	
+}
+
+//get all students(all rows)
+public List<Student> getAllStudents()
+{
+	List<Student> students = this.hibernateTemplate.loadAll(Student.class);
+	return students;
+}
+-----------------------------------------------------------------------------------------------------------------------
+
+//Delete Operation-
+
+//deleting the data
+@Transactional
+public void deleteStudent(int studentId)
+{
+	Student student = this.hibernateTemplate.get(Student.class,studentId);
+	this.hibernateTemplate.delete(student);
+}
+
+-----------------------------------------------------------------------------------------------------------------------
+
+//Update Operation-
+
+//updating data...
+@Transactional
+public void updateStudent(int studentId)
+{
+	this.hibernateTemplate.update(student); 
+}
+
+========================================================================================================================
+========================================================================================================================
+
+###V_6_Lets make an application using Spring ORM:
+
+#Console based App ~
+
+
+#Class App
+
+public class App
+{
+	public static void main(String args[])
+	{
+ApplicationContext context = new ClassPathXmlApplicationContext("config.xml");
+StudentDao studentDao = context.getBean("StudentDao",StudentDao.class);
+
+//Student student = new Student(1234,"Aniket Phand","Chennai");
+//int r = studentDao.insert(student);
+//System.out.println(""done "+r);
+
+
+BufferReader br = new BufferReader(new InputStreamReader(System.in));
+
+while(true){
+sout("Press 1 for add ");
+...         2  - display all students
+...         3 -  get details of single student
+...         4 - for delete student
+...         5 - for update student
+            6 - for exit
+	try{
+		int input = Integer.parseInt(br.readline());
+		if(input==1)
+		{//add new student...}
+
+		Boolean flag = true;
+		switch(flag)
+		{
+			case 1:
+				//add a new student
+
+				sout("Enter user id: ");
+				int uId = Integer.parseInt(br.readLine());
+				sout("Enter user name: ");
+				String uName = br.readLine();
+				sout("Enter user city: ");
+				String uCity = br.readLine();
+					
+				Student s = new Student();
+				s.setStduentId(uId);
+				s.setStudentName(uName);
+				s.setStudentCity(uCity);
+
+				int r = studentDao.insert(s);
+				sout("Student added!!");
+				
+				break;
+
+			case 2: 
+				//display all students
+			List<Student> allStudents = studentDao.getAllStudents();
+			for(Student st:allStudents)
+			{
+				sout("Name: "+st.getStudentName());
+				sout("Id: "+st.getStudentId());
+				sout("City: "+st.getStudentCity());
+				sout("============================");
+			}
+
+				break;
+			case 3:
+				//get single student data
+				sout("Enter user id: ");
+				int uId2 = Integer.parseInt(br.readLine());
+				Student s = studentDao.getStudent(uId2);
+				sout("Name: "+st.getStudentName());
+				sout("Id: "+st.getStudentId());
+				sout("City: "+st.getStudentCity());
+				sout("============================");
+
+				break;
+				
+			case 4:
+				//delete student
+				sout("Enter user id: ");
+				int uId3 = Integer.parseInt(br.readLine());
+				studentDao.deleteStudent("Student deleted..");
+				break;
+				
+			case 5:
+				//update student
+
+			case 6:
+				//exit
+				flag = false;
+		}
+	}catch(Exception e){
+		System.out.println("Invalid Input try with another one");
+		System.out.println(e.getMessage());
+	}
+}
+Sout("Thanks...");
+
+
+}
+}
+
+===================================================================================================================================
+===================================================================================================================================
+GUI - JavaFX , Swing  - buttons etc...
+
+
+>>>>>Spring Hibernate End!!!
+
+next video - Spring MVC..
+
+
+***Spring-Hibernate Practical Successfully Done!!!
+
+***Update data also Completed Successfully!!
+
++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+==========================================================================================
+
+
+
+
+***Prerequisite :-Servlet , JSP 
+================================================================================
+================================================================================
+###_V_1_Introduction to Spring MVC | Why Spring MVC 
+
+#Spring MVC is the first step of - Using Spring to make Web Applications.
+
+>Concepts..
+>Self implementation/practical needed..
+
+""Spring MVC is a Java-based framework used for building web applications. It follows the Model-View-Controller (MVC) design pattern, which separates the application into three interconnected components: Model, View, and Controller. This separation helps in managing the complexity of large applications and promotes a clean separation of concerns""
+
+---------------------------------------------------------------------------------------
+#What is Spring MVC:-
+1.'Spring Submodule' by which we can develop the 'Web Applications'
+2. A Spring MVC is sub framework of Spring Framework which is used to build a Web App.
+>web app - facebook.com
+		   google.com
+	       gmail.com
+3.It is build on the top of Servlet API.
+
+4.It follows the "Model - View - Controller" Design Pattern hence called Spring-MVC.
+ (Servlet-JSP follows normal design pattern - MVC solves that problem.)
+
+	Model - Application Data
+	View - Presentation layer, what to display
+	Controller - to control flow - 'Servlet'
+
+5.It implements all the basic features of a core spring framework like Inversion of Control, Dependency Injection, Autowiring etc.
+
+-----------------------------------------------------------------------------
+
+#Why Spring MVC ?
+
+1.Seperate each role Model, View, Controller etc.
+2.Powerful configuration.
+3.It is sub framework of Spring Framework, Use of Spring core features like IOC etc. 
+4.lossely coupling ( In Servlet there are tightly coupling )
+5.Rapid Application Development. (Ekda spring che configuration karayche mag nanter fakt development..)
+6.Spring MVC is Flexible, easy to test and much features.
+	(eg.view sathi jsp use kar nahitar velocity)
+
+================================================================================
+================================================================================
+
+###_V_2_Complete MVC Design Pattern Explained:
+
+**Design Pattern - How to organize software.
+		   "means how to organize code so code will be loosely coupled 				for better maintainance and scalability"
+
+Model - Data
+View - Present data to user
+Controller - Interface between Model & View.
+
+#MVC Design Pattern:-
+	"Way to organize the code in our application"
+
+	>not only use with Spring.
+	>we can use this in JSP & Servlet also.
+	(in normal - JSP - che kam aahe View karayche(View)
+		   - Servlet - request handling only(Controller)
+		if we write all data database logic in JSP then it will take lot of time to process and load the page.
+		(JSP converts into servlet)
+		   - Data - normal pojo classes.(Model)
+		
+---------------------------------------------------------------------------------
+
+#Problem Without MVC Design Pattern :-
+
+	>tightly coupled code.
+	>All request are handled by only one component.
+	>Only one component - >Take Order
+			      >Prepare Order
+			      >Delivery	
+------------------------------------------------------------
+
+#MVC Design pattern :-
+	
+	>Loose Coupling
+	>More components, divide work into components - 
+		component 1 - Take Order (Controller , Servlet(request handling))
+		component 2 - Prepare Order (Models , Businesss logic process)DAO
+		component 3 - Delivery (View (JSP))
+
+--------------------------------------------------------------------------------
+flow - 
+front controller - main request aacept
+	|
+back controller - Business logic
+	|
+view resolver
+	|
+data to JSP
+	|
+       Display data
+
+=================================================================================
+=================================================================================
+
+###_V_3_Complete working of Spring MVC:-
+
+
+
+		 Request			Delegate the Request
+Client         ------------->Front Controller----------------------> Controller
+(Web Browser)
+chrome,firefox..
+
+                                                 [Data Model] name of view
+                              Front Controller  <------------------------ -              
+                               ^ |                 Delegate rendering of response
+                               | |
+Client               Return    | |[model]
+   <----------------  the      | |Render response
+         Response    Control   | |
+                               | |
+                                 V
+                            View Template         index.jsp
+
+
+>Client request 
+>Request accept by Front controller (Dispatcher Servlet)
+>Dispatcher servlet then sends request to inferior controller
+>If inferior controller wants to use the Services layer or Dao layer(if required)
+>Controller is just class , @Controller - Controller
+>Controller response back the Data & View Name to Dispatcher Servlet
+>Now Dispatcher Servlet sends data and view to view resolver
+>View resolver will resolve the views
+>and in View Template dynamically model will come. (index.jsp madhe dynamically data yenar)
+>View returns to Front Controller as a response
+>Front Controller response backs(View) to Client.
+
+
+=================================================================================
+=================================================================================
+
+###_V_4_Download and Configure Tomcat with Eclipse | New Fresh Web Project | Add Spring MVC Dependency
+
+----------------------------------------------------------------------------
+#Configuring Tomcat with Eclipse-
+
+Step_1: Add Runtime
+>Download tomcat 9
+>64bit .zip
+>Spring folder - extract
+>Window-prefrences-Server-Runtime Enviornment-Add-Tomcat-Apache-ApacheTomcat9-Brows-bin parent directory - Apply and close.
+
+Step_2:Right click on server new and Add Server.
+
+-----------------------------------------------------------------------------
+
+#New Fresh Web Project-
+
+>Maven
+>maven-archetype-webapp 1.0 | not core.
+>com.spring.mvc
+>springmvc
+>com.spring.mvc
+
+>if dependency error - build path & tomcat dependency..
+
+>Add Spring mvc Dependency 5.2.4
+>Test - Run on Server.
+
+-------------------------------------------------------------------------------
+================================================================================
+================================================================================
+
+###_V_5_Configuring and Code our spring mvc project in just 5 steps | Amazing steps:
+
+***Golden Steps***
+*****************************************************************************
+#Spring MVC Application Creation Steps:
+
+1.Configure the Dispatcher servlet(Front Controller) in web.xml
+2.Create Spring Configuration File
+3.Configure View Resolver (Internal Resource View Resolver class we will use)
+4.Create Controller (Front controller)
+5.Create a View to show(page)
+******************************************************************************
+
+1..Configure the Dispatcher servlet(Front Controller) in web.xml-
+
+springmvc-src-main-webapp-WEB-INF-web.xml-open
+
+<web-app>
+
+<!--Configure dispatcher servlet -->
+<!--Declaration-->
+<servlet>
+	<servlet-name>spring</servlet-name>
+	<servlet-class>..Package.DispatcherServlet</servlet-class>  //Front C.
+</servlet>
+
+<!--Servlet Mapping-->
+<Servlet Mapping>
+	<servlet-name>spring</servlet-name>
+	<url-pattern>/</url-pattern>            //we want to handle all requests
+</Servlet Mapping>
+	
+</web-app>
+
+------------------------------------------------------------------------------
+
+2.Create Spring Configuration File-
+
+
+WEB-INF - rightclick - new - .xml file
+name - "servlet_name-servlet.xml"
+
+copy config.xml- paste.
+
+------------------------------------------------------------------------------
+3. Creating View Resolver -
+
+
+//for enabling annotation based controller
+Spring automatically ya package la scan karun controller la configure karun denar
+<context:component-scan
+	base-package="springmvc.controller"/>
+
+<bean class="packg.InternalResourceViewResolver" name="viewResolver">
+	
+	//prefix - aaple je page aahe te kontya folder madhe aasnar.
+	<property name="prefix" value="/WEB-INF/views/" />
+	//suffix - ending of page
+	<property name="suffix" value=".jsp"></property>
+</bean>
+
+
+*Dynamically controller name denar ani ViewResolver he resolve karnar.
+* /WEB-INF/views/ "Controller ethele name denar" .jsp
+
+
+-------------------------------------------------------------------------------
+4.Create Controller-
+
+src/main/java - 
+create pkg - springmvc.controller
+create class -HomeController.java
+
+
+@Controller  - Stereotype annotation
+public class HomeController{
+
+	//methods to handle URL
+
+	@RequestMapping("/home")/home fire kele ki conta controller execute honar
+	public String home()
+	{
+		System.out.println("This is home URL");
+		return "index";
+	}
+
+	
+	@RequestMapping("/about")
+	public String about(){
+		System.out.println("This is about controller");
+		//Services
+		//Dao's
+		return "about"
+	}
+
+	//services  task...
+	//help
+}
+
+-------------------------------------------------------------------------------
+
+5.Create a View Page-
+
+WEB-INF
+>create views folder
+	>create jsp file - "index.jsp"
+
+#index.jsp
+
+<title>Home Page</tilte
+<body>
+	<h1>This is Home page</h1>
+	<h1>Called by home controller</h1>
+	<h1> url /home </h1>
+</body>
+
+#about.jsp
+<title>About Page</tilte
+<body>
+	<h1>This is About page</h1>
+	<h1>Called by about controller</h1>
+	<h1> url /about </h1>
+</body>
+
+
+--------------------------------------------------------------------------------- 
+
+=================================================================================
+=================================================================================
+##Dynamic Data -
+===============
+
+###_V_6_Sending Data From Controller to View 
+
+---------------------------------------------------
+
+#Controller to View
+	>Through - Model obj
+	>Through - ModelAndView obj
+
+>Model obj kade methods aahe-
+if we are using Model to transfer data from controller to view then use below method -
+	addAttribute(String key,Object value)      //setting values
+	>String 
+	>Obj - Student , Collection , Integer..
+
+>ModelAndView -
+	addObject(String key, Object value)
+
+
+#Getting data-
+
+	HttpServletRequest
+	Object ob= request.getAttribute("");
+
+
+----------------------------------------------------------------
+----------------------------------------------------------------
+#Practical using Model obj - 
+
+	
+	@RequestMapping("/home")
+	public String home(Model model)
+	{
+		System.out.println("This is home URL");
+
+		model.addAttribute("name","Aniket Phand");
+		model.addAttribute("id",111);
+
+		List<String> friends = new ArrayList<String>();
+		friends.add("Aniket");
+		friends.add("Nilam");	
+		friends.add("swara");	
+
+		model.addAttributes("f",friends);
+
+		return "index";
+	}
+
+-----------------------------------------
+
+	#index.jsp
+
+<title>Home Page</tilte
+<body>
+	<h1>This is Home page</h1>
+	<h1>Called by home controller</h1>
+	<h1> url /home </h1>
+
+	<%
+		String name = (String)request.getAttribute("name");
+		Integer id = (Integer)request.getAttribute("id");
+		List <String> friends = (List<String> request.getAttributes("f");
+	%>
+
+	<h1>
+	Name is: <%=name%>
+	</h1>
+
+	<h1>
+	Id is: <%=id%>
+	>/h1>
+
+	<%
+		for(String s : friends)
+		
+	%>
+		<h1><%=s%></h1>
+
+	<%
+		}
+	<%>
+
+</body>
+
+
+---------------------------------------------------------------------------------
+---------------------------------------------------------------------------------
+=================================================================================
+=================================================================================
+###_V_7_Sending data from controller to view | ModelAndView |
+
+#Practical using ModelAndView -
+
+controller ---ModelAndView---View(jsp)
+		
+Data : -primitive type value, Objects(Student,Person,Emp), Collections(List,set,map)
+
+-------------------------------------------------------------
+#task- 
+controller : /help
+view : help.jsp
+
+
+@RequestMapping("/help")
+public NodelAndView help()
+{
+	System.out.println("This is help Controller");
+
+	//creating model and view object
+	ModelAndView modelAndView = new ModelAndView();
+
+	//setting the data
+	modelAndView.addObject("name","Aniket");
+	modelAndView.addObject("rollnumber","12345");
+	
+	LocalDataTime now = LocalDateTime.now();
+	modelAndView.addObject("time",now);
+
+	//setting the view name
+	modelAndView.setViewName("help");
+	return modelAndView;
+}
+
+----------------------------------
+#help.jsp
+
+<h1>Hello..</h1>
+
+<%
+String name = (String) request.getAttribute("name");
+Integer rollnumber = (Integer) request.getAttribute("rollnumber");
+LocalDateTime time = (LocalDateTime)request.getAttribute("time");
+%>
+
+<h1>
+	Hello my name is 
+	<%=name%>
+</h1>
+<h1>
+	Hello roll number is 
+	<%=rollnumber%>
+</h1>
+
+<h1>
+	Date And Time is 
+	<%=time.toString() %>
+</h1>
+
+----------------------------------------------------------------------------
+=============================================================================
+=============================================================================
+###_8_JSP Expression Language to Print Values in Spring MVC Views | JSTL for traversing
+
+#shortcut for printing data:
+
+--------------------------------------------------
+.jsp:
+<%@page isELIgnored="true" %>
+
+
+<h1>
+	Hello my name is 
+	${name}
+</h1>
+<h1>
+	Hello my roll number is 
+	${rollnumber}
+</h1>
+<h1>
+	time is 
+	${time}
+</h1>
+
+------------------------------------------------------
+
+#for collections:-
+
+//marks
+List<Integer> list = new ArrayList<Integer>();
+list.add(12);
+list.add(234);
+list.add(543);
+
+modelAndView.addObject("marks",list);
+
+-----------------------
+<hr>
+//Scriplet tag:
+${marks}  :It will directly print the list like:[1,2,3].
+
+-----------------------------------
+-----------------------------------
+#but for traversing:  JSTL tag:
+
+>Add Maven JSTL dependency in Pom.xml  1.2
+>Add JSTL core taglib..  Standard Syntax.
+	:<%@taglib prefix="c" uri="...."
+
+---------
+<hr>
+
+<c:forEach var="item" items="${marks}">
+	<h1>${item}</h1>
+		OR
+	<h1><c:out value="${item}"></c:out></h1>
+</c:forEach>
+
+
+================================================================
+=================================================================
+
+###_V_9_Sending data from View to Controller Complete concept:
+
+>Using HTML form
+
+View -----------------------> data------------->controller
+.jsp                                        (spring mvc controller class-methods)
+						                      HttpServletRequest	
+form html                                   > getParameter("name of field")
+textfield                                       (Traditional way..Serlvet)
+checkbox
+radio button                                      >@RequestParam (Spring..)
+button:type->submit                               >@ModelAttribute (Spring..)
+action="/url" 
+(kontya controller kade request janar)
+
+
+
+-------
+##For getting data into controller:-
+
+>@RequestParam
+:for Single attribute/value..
+
+>@ModelAttribute
+:for all attributes of class will maps into obj directly..
+
+
+=================================================================================
+=================================================================================
+
+###_V_10_@Request Mapping Annotation in Spring MVC Full Game:
+
+Mapping Request with @RequestMapping:
+
+**Documentation..
+
+we use the @@RequestMapping annotation to map URLs such as /appointments onto an entire class or on a particular handler method.
+
+
+
+
+@Controller
+@RequestMapping("/first")
+public class HomeController{
+
+	//methods to handle URL
+
+	@RequestMapping("/home")   //byDefault GET() aaste.  or Khali aahe..
+	public String home()
+	{
+		System.out.println("This is home URL");
+		return "index";
+	}
+}
+
+
+**Now its relative class URL's
+**jar "/home" chalvayvhe aasel tar pahile "/first" chalvave laganar
+
+
+@RequestMapping(path="/home", method= RequestMethod.GET)
+
+
+===============================================================================
+===============================================================================
+
+
+###_V_11_Creating Html Form to Take Input from user and Send to Controller :
+
+
+1st step: creating view:
+#contact.jsp
+	>bootstrap..
+	>form.. email
+             ..user name
+             ..password
+	     ..button - Sign up
+
+	#processform : relative url
+	#/processform : absolute url
+	<form action="processform" method="post">
+		action = RequestMapping chya aat jo path aasel to match jhala pahije ,  post - method post aasli pahije..
+		...
+
+---------------------------------------------
+#ContactController.java
+
+@Controller
+public class ContactController{
+
+
+	//Method to only display form:
+	@RequestMapping("/contact")
+	public String showForm(){
+		return "contact";
+	}
+
+	//handler to /processform
+	//when we click on Submit button
+	@RequestMapping(path = "/processform",method=RequestMethod.POST)
+	public String handleForm()
+	{
+		return "";
+	}
+}
+
+
+
+=================================================================================
+=================================================================================
+###_V_12_Handling Form at Spring MVC Controller using @RequestParam Annotation:
+>>@RequestParam Annotation:
+
+#ContactController.java:-
+
+	//handler to '/processform'
+	//when we click on Submit button
+	@RequestMapping(path = "/processform",method=RequestMethod.POST)
+	public String handleForm(HttpServletReuqest request)
+	{
+		//old approach of servlet:
+		//String email = request.getParameter("email");
+		//sout("Email is"..."+email);
+		return "";
+	}
+
+
+>Using @RequestParam('param'):
+	"form chya field la map karayche handler chya varibales sobat."
+
+        @RequestMapping(path = "/processform",method=RequestMethod.POST)
+	public String handleForm(
+		@RequestParam("email")String userEmail, 
+		@RequestParam("2ndFieldName")String Variable_name,
+		@RequestParam("password") String userPassword, Model model)
+	{
+		
+		//view to controller
+		Sout("User email" +userEmail);
+		Sout("User password" +userPassword);
+
+		//Data Processsing..
+
+		//controller to view
+		model.addAttribute("name",userEmail);
+		model.addAttribute();
+		model.addAttribute();
+
+		return "sucsess";
+	}
+
+--------------------------------------------------------------
+#Success.jsp:
+
+<%@page isELIgnored="false" %>
+
+<body>
+
+	<h1>Welcome, ${name} </h1>
+	<h1>Your email address is: ${email} </h1>
+	<h1>Your password is ${password} try to secure..</h1>
+</body>
+
+-----------------------------------------------------------------
+
+/contact -  showForm() ...displaying form
+submit form - /processform @RequestParam().. set data
+model.addAttribute - success.jsp
+
+
+View------------------> Controller --------------------->View
+form.jsp	          Data                         Success.jsp
+
+
+***Explore documentation for : @RequestParam
+
+=================================================================================
+=================================================================================
+
+###_V_13_Handling Form with @ModelAttribute Annotation:
+>>@ModelAttribute Annotation:
+
+>to minimize the lines of code.
+>reduce dedundancy for similar code
+>Some kind of shortcut..
+
+#we can use @ModelAttribute Annotation at two places:
+1.handler brackets
+2.above the handler method
+
+ 
+Create package - springmvc.model
+Step 1: Create User class inside model:  
+	User user = new User();
+
+public class User{
+
+	private String email;     ***Feilds names should be match with form field
+	private String username;
+	private String password;
+
+	//getter
+	//setter
+	//toString
+}
+
+
+--------------
+
+ @RequestMapping(path = "/processform",method=RequestMethod.POST)
+	public String handleForm(
+		@RequestParam("email")String userEmail, 
+		@RequestParam("2ndFieldName")String Variable_name,
+		@RequestParam("password") String userPassword, Model model)
+	{
+		User user = new User();
+		user.setEmail(userEmail);
+		user.setUserName(userName);
+		user.setUserPassword(userPassword);
+		
+		sout(user);
+		
+		//model.addAttribute("name",userEmail);
+		//model.addAttribute();
+		//model.addAttribute();
+
+		model.addAttributes("user",user);
+
+		return "sucsess";
+	}
+
+------------------
+
+#Success.jsp:
+
+<%@page isELIgnored="false" %>
+
+<body>
+
+	<h1>Welcome, ${user.username} </h1>
+	<h1>Your email address is: ${user.email} </h1>
+	<h1>Your password is ${user.password} try to secure..</h1>
+</body>
+
+----------------------------------------------------------------------
+
+@ModelAttribute:-  1.handler brackets:-
+#1st use is : Form data take, procees and display
+
+***Above code it to much lengthy, but with the help of @ModelAttribute Annotation:-  Only in Single Line
+
+	@RequestMapping(path = "/processform",method=RequestMethod.POST)
+	public String handleForm(@ModelAttribute User user,Model model)
+	{
+		System.out.println(user);
+		//process
+		return "success";
+	}
+
+	@ModelAttribute- ne pahile form cha data fetch kela,nanter User cha obj banvala, ani nanter ek ek attribute set kele obj madhi, ani User cha obj model madhe pan set kela aapan view madhe access karnyasathi.
+
+----------------------------------------------------------------------------
+
+# 2.@ModelAttribute :- above the handler method:-
+2nd use: model madhe parat parat jar kahi use karayche aasel tar.
+	tyachi ek vegali method banvaychi ani ModelAttribute Method level la use karayccha. 
+mag hi method handler method chya aagodar ch run honar.
+
+
+eg.
+
+@Controller
+public class ContactController{
+
+	@ModelAttribute
+	public void commonDataForModel(Model m){
+		m.addAttribute("Header","LearnCodeWith Durgesh");
+		m.addAttribte("Desc", "Home for Programmer");
+	}
+
+	@RequestMapping("/contact")
+	public String showForm(Model m)
+	{
+		return "contact";
+	}
+
+	@RequestMapping(path = "/processform", method=RequestMethod.POST)
+	public String handleForm(@ModelAttribute User user,Model model)
+	{
+		System.out.println(user);
+		//process
+		return "success";
+	}
+}
+
+--------------------------------------------------------------------------------
+
+
+=================================================================================
+=================================================================================
+
+###_14_User_Registration_Using Spring MVC and Spring ORM:
+
+
+>follow the pattern:
+
+
+Contact Controller--------->ServiceClass-------->UserDao---------->DataBase
+						   (Service Layer)      (DB layer)
+
+
+--------------------------------------------------------------------------------
+>Step 1: Add Dependecies in Pom.xml:
+1.spring-orm
+2.hibernate-core
+3.my-sql connector
+
+--------------------------------------------------------------------------------
+>Step 2: Create package 'dao' in spring/main/java
+-create class 'UserDao'
+
+@Repository
+public class UserDao{
+	
+	@Autowired
+	private HibernateTemplate hibernateTemplate;
+	
+	@Transactional
+	public int saveUser(User user)
+	{
+		int id = (Integer)this.hibernateTemplate.save(user);
+		return id;
+	}
+}
+
+--------------------------------------------------------------------------------
+>Step 3: Make class as Entity..
+
+@Entity
+public class User{
+
+	@Id
+	@GeneratedValue(strategy = GenerationType.AUTO)
+	private..
+	private..
+
+}
+---------------------------------------------------------------------------------
+
+>Step 4: Create package 'service' spring/main/java
+-create class 'UserService'
+
+@Service
+public class UserService{
+
+	@Autowired
+	private UserDao userDao;
+	
+	public int createUser(User user){
+		return this.userDao.saveUser(user);
+	}
+}
+---------------------------------------------------------------------------------
+
+>step 5: controller:-
+
+
+@Controller
+public class ContactController{
+
+	@Autowired
+	private UserService userService;
+
+	@ModelAttribute
+	public void commonDataForModel(Model m){
+		m.addAttribute("Header","LearnCodeWith Durgesh");
+		m.addAttribte("Desc", "Home for Programmer");
+	}
+
+	@RequestMapping("/contact")
+	public String showForm(Model m)
+	{
+		return "contact";
+	}
+
+	@RequestMapping(path = "/processform", method=RequestMethod.POST)
+	public String handleForm(@ModelAttribute User user,Model model)
+	{
+		System.out.println(user);
+		
+		//Redirect view..
+		if(user.getUserName().isBlank())
+		{
+			return "redirect:/contact";
+		}
+
+		//process -
+		int createdUser = this.userService.createUser(user);
+		model.addAttribute("msg","User created with id "+createdUser);
+		return "success";
+	}
+}
+
+---------------------------------------------------------------------------------
+>>for Autowiring...
+@Service      - for services
+@Repository   - for dao /database layer
+
+
+>>codding done.
+>>make all configuration:-
+
+>>scan all packages-
+	<context:component-scan base-package="springmvc"/>
+
+>>hibernateTemplate configuration:
+
+	hibernateTemplate->
+	factory->
+	dataSource->  dialect - according to database..
+		      annotated classes - <value>
+						springmvc.model.User
+					  </value>
+	>driverManagerDataSource.
+
+
+>Enable writing mode..	Session is not opening...commit can't possible
+	UserDao class:-
+
+1.	@Transactional
+	public int saveUser(User user){}
+
+2.   create bean of HibernateTransactionManager -
+
+	>add imports also - p : tx
+			   last 2 lines copy paste, contex : tx	
+			   <tx:annotation-driven/>												
+	>create bean in .xml
+
+---------------------------------------------------------------------------------
+>Success msg -
+
+success.jsp:
+
+<h1 style="color:green">${msg}</h1>
+
+
+=================================================================================
+=================================================================================
+
+###_V_15_Redirecting in Spring MVC | RedirectView in Spring MVC:
+
+
+>Redirecting inside our web application
+>use in authentication, etc...
+
+#How to redirect in spring mvc:
+>there are many ways to redirect..
+>Two ways to redirect:-
+	0)HttpServletResponse (Traditional way)
+	1)redirect prefix:
+		eg. 
+		    public String handler()
+		    {	
+			return "redirect:/url";
+		    }
+	2)RedirectView:
+		    public RedirectView handler()
+		    {
+			RedirectView obj = new RedirectView();
+			obj.setUrl();
+			return obj;
+		    }
+		     
+--------------------------------------------------------------
+#Using : 1)redirect prefix:
+
+>NewController:
+springmvc.controller
+	>ReController.java
+
+@Controller
+public class ReController{
+	
+	@RequestMapping("/one")
+	public String one()
+	{
+		sout("This is one handler");
+		return "redirect:/enjoy";
+	}
+	
+	@RequestMapping("/enjoy")
+	public String two()
+	{
+		sout("This is second handler-enjoy");
+		return "";
+	}
+}
+---------------------------------------------------------
+	
+#Using : 2)RedirectView:
+
+	@RequestMapping("/one")
+	public RedirectView one()
+	{
+		sout("This is one handler");
+		RedirectView redirectView = new RedirectView();
+		redirectView.setUrl("enjoy");
+		return redirectView;
+	}
+
+	or
+
+	@RequestMapping("/one")
+	public RedirectView one()
+	{
+		sout("This is one handler");
+		RedirectView redirectView = new RedirectView();
+		redirectView.setUrl("https://www.googl.com");
+		return redirectView;
+	}
+
+
+-----------------------------------------------------------
+
+#Using : old Approach - not recommended bcz its for Servlet.
+	 not for Spring MVC.
+
+	@RequestMapping("/one")
+	public Sting one(HttpServletResponse response)
+	{
+		sout("This is one handler");
+		response.sendRedirect("");
+		....
+		return redirectView;
+	}
+----------------------------------------------------------
+==========================================================
+==========================================================
+
+
+###_V_16_Project: Search Application using RedirectView
+
+>New maven project
+>add required dependecies in POM.xml
+>configure dispatcher servlet in web.xml (saglya URL ghenar ani forward karnar..)
+>create Spring configuration file - "spring-servlet.xml" in WEB-INF.
+>add package scan & ViewResolver in configure file
+>Create Controller
+>Create View for - Home.jsp page 
+>>project Run first page :
+	<%
+	response.sendRedirect("home");
+	%>
+	
+>
+
+
+
+================================================================
+================================================================
+
+###_V_17_Handling Complex form :-
+
+>use springmvcsearch project:
+>open form with editor
+>copy and paste into complex_form.jsp
+>create form fields
+
+>Create new controller:
+	Class FormController:
+
+----------------------------------------------------
+@Controller
+public Class FormController{
+
+	@RequestMapping("/complex")
+	public String showForm()
+	{
+		return "complex_form";
+	}
+
+	@RequestMapping("path="/handleform",method = RequestMethod.POST)
+	public String formHandle(
+		@RequestParam("name") String name,
+		@RequestParam("id") Long id,)
+	{
+		sout(name);
+		sout(id);
+		return "success";
+	}
+}
+
+>>>NOT RECOMMENCDED WAY - @RequestParam
+-----------------------------------------------------
+
+FORM -
+
+<form action="handleform" method="post">
+
+
+---------------------------------------------------------
+>>>RECOMMENDED WAY- create entity class  (STUDENT cha data aahe mhanun)
+
+import java.util - data
+
+@Entity
+public class Student
+{
+
+	//Difficult step - identifying fields from form.
+	private String name;
+	private Long id;
+	@DateTimeFormat(pattern = "dd/MM/yyyy")
+	private Date dob;
+	private List<String> courses;
+	private String gender;
+	private String type;
+
+	//getter
+	//setter
+	//toString
+	
+}
+
+-----------------------------------------------------------
+
+@Controller
+public Class FormController{
+
+	@RequestMapping("/complex")
+	public String showForm()
+	{
+		return "complex_form";
+	}
+
+	@RequestMapping("path="/handleform",method = RequestMethod.POST)
+	public String formHandle(@ModalAttribute("student") Student student)     //only in single line whole form handled!!!
+	{
+		sout(student);
+		return "success";
+	}
+}
+
+----------------------------
+##Create success.jsp
+
+Isigonered - false
+
+<body>
+	<h1> ${ student }</h1>
+</body>
+
+--------------------------------------
+=============================================================================================
+=============================================================================================
+
+###_V_18_More Complex Form Handling | Automatic Binding with custom Type
+
+
+>create field in Student class - private Address address;  (custom type)
+>Create Address class in - springmvcsearch package
+>update complex_form.jsp with new added fields
+>update form_controller
+
+-------------------------------------------------------------------------------------------
+public class Address{
+	private String street;  
+	private String city;
+	
+	//getter,setter
+	//toString
+}
+
+create all getter and setter for all fields with toString()
+--------------------------------------------------------------------------------------------
+
+<div class="card">
+	<div class="card-body">
+		<p> Your Address </p>
+		
+		<div class="form-group">
+			<input name="address.street" type="text" class="form-control"
+				placeholder="Enter street" />	
+		</div>
+
+		<div class="form-group">
+			<input name-"address.city" type="text" class="form-control"
+				placeholder="Enter City" />	
+		</div>
+	</div>
+</div>
+
+
+------------------------------------------------------------------------------------------------
+#Controller :
+
+Sout(student.getaddress());
+
+------------------------------------------------------------------------------------------------
+
+#Success.jsp:
+
+
+<h1> Name is : ${student.name}  </h1>
+<h1> Student Id is : ${student.id}  </h1>
+<h1> DOB is : ${student.dob}  </h1>
+...
+<hr>
+
+<h1>Address Street is : ${student.address.street} </h1>
+<h1>Address City is : ${student.address.city} </h1>
+
+-----------------------------------------------------------------------------------
+
+**For custom type Date :-
+
+type="date"
+then browser automatically showing the calander view..
+but for use of this formatting is nedded...
+
+=======================================================================================================
+=======================================================================================================
+
+###_19_V_Handling Errors in Spring MVC using BindingResult Object:
+
+**BindingResult :- Is interface which extends Error interface...
+
+
+	@RequestMapping("path="/handleform",method = RequestMethod.POST)
+	public String formHandle(@ModalAttribute("student") Student student, BindingResult result)
+	{
+		
+		if(result.hasErrors())
+		{
+			return "complex_form";
+		}
+		
+		sout(student);
+		sout(student.getAddress());
+		return "success";
+	}
+
+
+
+Spring form taglib - search
+>configuration url   - form madhe add karaychi.
+
+bootstrap 4 altert
+>copy any ..eg.danger -  paste above <form tag.
+
+<div class="alert alert-danger" role="alert">
+	<form:errors path="student.*"/>
+</div>
+
+===============================================================================================
+===============================================================================================
+
+
+###_V_20_Serving Static Files in Spring MVC | CSS , JS, Images:
+
+Static file resources ? -
+	: CSS file, Images, JS files in our projects.
+
+>ekhadya photo la aaplya Form var kase show karanr.
+
+##There are many ways to handle static resourcses:
+
+#simple way - using xml:
+
+ 
+>>Create folder in WEB-INF: resources    -***its public resource.
+>>>inside resourcse create folders - css, js, image, etc.
+>>>>css- style.css
+>>>>js- script.js
+
+spring-servlet.xml: config file:
+>>>>> tx : copy single line paste
+      tx == mvc
+      last 2 lines - tx == mvc
+
+<mvc:annotation-driven/>
+
+<mvc:resources location="/WEB-INF/resources/" mapping="/resources/**" />
+
+
+------------------------------------------------
+#style.css:
+body{
+	background:black!important;
+}
+
+------------------------------------------------
+#script.js:
+alert("testing...")
+
+-------------------------------------------------
+#image - in home.jsp  at starting of body tag:
+<img alt="my_image" src="<c:url value="/resources/image/profile.png" />">
+
+-------------------------------------------------
+
+>Add JSTL librabry-
+JSTL uri - core oracle website - add to home.jsp
+
+>Link css, js-
+<link href="<c:url value="/resources/css/style.css"/>">
+<script src="<c:url value="/resources/js/script.js/>"></script>
+
+===================================================================================
+===================================================================================
+
+###_V_21_File Uploading in Spring MVC:
+
+Step 1: Add Dependency: commons-fileupload 
+		-MultiPartResolver chi implementationm: CommonsMultipartResolver
+
+		<dependency>
+			<groupId>commons-fileupload</groupId>
+			<artifactId>commons-fileupload</artifactId>
+			<version>1.4</version>
+		</dependency>
+
+		<!-- https://mvnrepository.com/artifact/commons-io/commons-io -->
+		<dependency>
+			<groupId>commons-io</groupId>
+			<artifactId>commons-io</artifactId>
+			<version>2.7</version>
+		</dependency>
+
+Step 2 : Spring Configuration file -
+		<!-- Configuring multipart resolver -->
+		<bean class="org.springframework.web.multipart.commons.CommonsMultipartResolver" name="multipartResolver">
+		</bean>
+		
+Step 3 : create form 
+Step 4 : controller - CommonsMultipartResolver..logic
+
+------------------------------
+>"CommonsMultipartResolver" having many properties so we can use them and set the max_file_size etc.
+
+========================================================================================================================
+========================================================================================================================
+
+###_V_22_@PathVariable Annotation Theory & Practical :
+
+>Mostly used in REST API's.
+
+@PathVariable annotation : "Is used to bind method parameter to URI template variable"
+
+-----------------------------------------------------------------------------------------------
+Example -
+
+	@RequestMapping("/book/{id}")                          //URI template variable
+	public String handler(@PathVariable("id")int id)       //method parameter
+	{
+		Sout(id);
+	}
+	
+	browser:  http://localhost:8080/project/book/34
+	
+------------------------------------------------------------------------------------------------
+
+==================================================================================================================
+==================================================================================================================
+
+###_V_23_Exception Handling In Spring MVC:
+
+There are many ways -
+
+basic way -
+	1.for particular/single controller
+	2.for all controllers
+	
+>>>	@ExceptionHandler
+	
+eg.
+
+	//for exception handling code-
+	1.
+		Integer.parseInt(userName);
+		
+	2.
+		String str = null;
+		System.out.println(str.length());
+
+//Handling Exceptions in our spring MVC:-
+	
+	@ExceptionHandler(NullPointerException.class)
+	public String nullExceptionHandler(Model m)
+	{
+		m.addAttribute("msg","Null Pointer Exception has occured!!");
+		return "null_page";
+	}
+	
+	
+	@ExceptionHandler(NumberFormatException.class)
+	public String numberFormatExceptionHandler(Model m)
+	{
+		m.addAttribute("msg","Number Format Exception occured!!");
+		return "null_page";
+	}
+	
+----------------------------------------------------------------
+
+##Generic Exception Handler-
+
+for those exception which we don't know...
+
+@ExceptionHandler(value = Exception.class)
+	public String genericExceptionHandler(Model m)
+	{
+		m.addAttribute("msg", "Exception has occured!!");
+		return "null_page";
+	}
+
+
+----------------------------------------------------------------
+##IMP:-
+
+***For REST API's:
+
+for gettig status code:
+@ResponseStatus(value = HttpStatus.INTERNAL_SERVER_ERROR)
+
+================================================================
+================================================================
+
+###_V_24_Centralized Exception Handling in Spring MVC using:
+
+>>> @ControllerAdvice
+>>>Effective Way 
+
+Centralized == For All controllers in project
+
+#Steps:
+>Create new java class - MyExceptionHandler
+>write - @ControllerAdvice annotation
+>Write all exception handler methods of all URL of Project..
+
+=================================================================
+=================================================================
+
+
+###_V_25_Spring MVC Interceptor | Very Important concept |
+ preprocessing and post processing the request
+ 
+ **Use - validation , filteration , Preprocessing , postprocessing...
+ 
+	HandlerInterceptor   - interface
+		  ^
+		  |
+ HandlerInterceptorAdaptor     - class
+ 
+ 
+we can use Interceptor at three places in project :
+
+1st- preHandler  (after: /welcome   before: handler method)
+	if it return false, request handled here only no further processing..
+
+2nd- postHandle  (after handler method)
+	this method invoked after exectuing our handler method & before view rendering
+	
+3rd- afterCompletion
+	after view rendering..
+	
+	
+	
+	
+	
+@RequestMapping("/home")
+public String home()
+{
+	return "home";
+}
+	
+
+//handling for request
+@RequestMapping("/welcome")
+public String welcome(@RequestParam("user")mString name, Model m){
+	System.out.println(name);
+	m.addAttribute("name",name);
+	return "welcome";
+}
+
+ 
+	
+---------------------------------------------
+	h/w - generalise url interceptor ??
+	for All url in project.
+	
+
+
+=======================================================================================
+======================================================================================
+
+			PROJECT Product CURD APP
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+V_26:
+###_Product_CURD_APP_Project
+
+>Spring MVC
+>Hibernate (JPA)
+
+>Eclipse
+>Database - mysql
+
+>need to configure tomcat
+
+
+1.create new maven project.
+2.add dependencies
+	>spring mvc
+	>spring orm
+	>spring hibernate-core (JPA's implementation)
+	>mysql-connector
+	
+3.Spring configuration
+	>web.xml
+		-configure dispatch servlet.
+		('dispatcher servlet' request ghenar ani pudhe ('/') saglya url dispatch karnar
+		
+	>spring-servlet.xml
+		-schema's declaration
+		-component scan
+		-beans
+		
+4.Configure view resolver
+	
+5.Controller -
+
+6.Database Configuration..
+	-dao
+	
+-Entity class
+
+-------------------
+mvc work - next
+
+
+==============================================================
+===============================================================
+
+V-27:
+
+Frontend & Backend
+
+==============================================================
+==============================================================
+V-28:
+
+update :
+
+// update handler
+	@RequestMapping("/update/{productId}")
+	public String updateForm(@PathVariable ("productId") int pid, Model model)
+	{
+		Product product = this.productDao.getProduct(pid);
+		model.addAttribute("product",product);
+		return "update_form";
+	}
+
+
+
+Done succesfully!!!
+========================================================================
+========================================================================
+
+
+				AOP
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+
+###_AOP:-
+
+what is AOP?
+Understanding AOP with Example
+Terminology of AOP, Aspect, Advice, Joinpoint, Pointcut etc
+Implementing AOP with Spring
+Maven Project, Adding AOP related Dependencies
+Creating Payment Services (fake service)
+
+#AOP - Aspect Oriented Programming
+      >AOP is a programming paradigm that aims to increase modularity by allowing the separation of cross-cutting concerns(external services).
+	(Business logic madhe jar kahi external service add karayche aasel without 	modifying the actual code, it is possible with the help of AOP)
+
+	eg. jar ekhadi Service aahe, ani aaplyala jar tya Service chya aagodar ani 	nanter jar kahi add karayche aasel without modifying the exsting code, in 	such cases we use AOP.
+
+      >Process of applying services or external services as transaction management or logging to our application classes without modifying the code.
+
+      >This services also called "cross cutting curcen".
+      
+      >AOP complements Object-Oriented Programming(OOP) by providing another way of thinking about program structure.
+
+-----------------------------------
+#OOP's - object main entity
+#AOP - Aspects main entity, which are API's conatins Advices or cross cutting requirements.
+
+	
+eg. need of AOP:
+-------------------------------------------------------------------------------
+class public PaymentService
+{
+		<<--------------   before makePayment() i have to Authetication 
+                                      of user / or anything etc.
+	public void makePayment()
+	{
+		...
+	}
+
+		<<-------------   after makePayement() kahi karayche aasel tar
+}
+-------------------------------------------------------------------------------
+: so in this case if we change original code then it will be problematic, without changing actual code we can implement this using AOP.
+
+
+##Important Terminology:
+
+1.Aspect: An aspect is a modularization of a concern that cuts across multiple classes.
+[set of API's aahe tyat aapan cross cutting requirement's la thevnar.
+or class jyat main Advices la thevnar.]
+
+
+2.Join point: Join point is any point in your program such as method execution, exception handling, field access etc. 
+**Spring supports only method execution join point.
+
+3.Advice: Advice represent an action taken by an aspect at particular join point.
+          join point var kay Action karaychi te.
+          "Advices is an action taken by Aspect at join time."
+
+	Types -
+		After , Before , AfterReturning, After-Throughing
+
+4.Pointcut: It is an expression of AOP that matches join point.
+
+
+---------------------------------------------------------------------------------
+
+
+##AOP Practical-
+
+>new maven project
+>maven archtype-quickstart simple project
+>com.aop, aopconcept
+
+>add dependencies
+-Spring core
+-Spring context
+
+>make service
+com.aop.services :
+	#Interface - PaymentService
+
+	public interface PaymentService{
+	   public void makePayment(int amount);
+	}
+
+	#class - PaymentServiceImpl
+
+	public class PaymentServiceImpl implements PaymentService{
+		
+		public void makePayement(int amount)    //fake service
+		{
+			sout(amount+"Amount Debited..");
+			//
+			//
+			sout(amount+"Amount Credited..");
+		}
+	}
+	
+
+>spring (xml) configuration: com.aop:
+	config.xml
+		-Spring dtd
+		-beans
+		-annotation enable
+		-aop namespace (xmlns:aop="http:..)
+		-copy two - beans == aop.
+
+	<aop:aspectj-autoproxy />     //For enabling @Aspect..
+
+	<bean name="payment" class="com.aop.services.PaymentServicesImpl" />
+	<bean name="myAspect" class="com.aop.aspect.MyAspect"/>
+	
+
+
+>App.java:-
+
+
+	ApplicationContext context = new ClassPathXmlApplicationContext("com/aop/config.xml");
+PayemnService paymentObject = context.getBean("payment",PaymentSevice.class);
+paymentObject.makePayement(123);  //~join point
+
+
+++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++++
+till this point project ruining successfully with Businesslogic..!!
+now if we want to add any services without modifying original code..->
+
+
+#Add dependencies -
+	>spring aop
+	>aspectj run time
+	>aspectj weaver
+
+ 
+#create class:
+com.aop.aspect - MyAspect
+
+@Aspect
+class MyAspect{
+
+	//advices-
+		* :- all return types
+	@Before("execution(* com.aop.services.PaymentServiceImpl.makePayment(..))")
+	public void printBefore()
+	{
+		System.out.println("Payment stared..");
+	}
+
+	
+	@After("execution(* com.aop.services.PaymentServiceImpl.makePayment(..))")
+	public void printBefore()
+	{
+		System.out.println("Payment done..");
+	}
+
+}
+
+
+----------------------------------------------------------------------------
+	             END OF SPRING SERIES
+============================================================================
+============================================================================
+
+
+
+
+
+
